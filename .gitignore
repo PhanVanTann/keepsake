@@ -45,3 +45,7 @@ example
 
 # project docs rieng, khong theo code
 AGENTS.md
+
+# editor/tool config rieng cua may, khong can thiet
+.vscode/
+.claude/
