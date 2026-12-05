@@ -26,8 +26,10 @@ export type DailyTotal = { date: string; total: number };
 
 /** Tổng chi theo từng ngày trong danh sách `dates` (định dạng YYYY-MM-DD). */
 export function breakdownByDay(transactions: ExpenseTransaction[], dates: string[]): DailyTotal[] {
-  return dates.map((date) => ({
-    date,
-    total: transactions.filter((t) => t.transactionDate.startsWith(date)).reduce((sum, t) => sum + t.amount, 0),
-  }));
+  const totalByDate = new Map<string, number>();
+  for (const t of transactions) {
+    const date = t.transactionDate.slice(0, 10);
+    totalByDate.set(date, (totalByDate.get(date) ?? 0) + t.amount);
+  }
+  return dates.map((date) => ({ date, total: totalByDate.get(date) ?? 0 }));
 }

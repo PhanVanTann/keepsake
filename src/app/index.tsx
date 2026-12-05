@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { CameraView, useCameraPermissions, type CameraType, type FlashMode } from 'expo-camera';
 import { RefreshCw, Zap, ZapOff } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
@@ -62,15 +62,17 @@ export default function CameraScreen() {
     wasOfflineRef.current = isOffline;
   }, [isOffline]);
 
-  const todaySpent = sumAmounts(
-    (transactions.data ?? [])
-      .filter((t) => isSameDay(dayjs(t.transactionDate), dayjs()))
-      .map((t) => t.amount)
-  );
-  const totalIncome = sumAmounts((incomes.data ?? []).filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
-  const spendable = calcSpendableBudget(totalIncome, savingGoal.data?.targetRemainingAmount ?? 0);
-  const totalExpense = sumAmounts((transactions.data ?? []).map((t) => t.amount));
-  const available = calcAvailableToSpend(spendable, totalExpense);
+  const targetRemainingAmount = savingGoal.data?.targetRemainingAmount ?? 0;
+  const { todaySpent, totalIncome, spendable, totalExpense, available } = useMemo(() => {
+    const txs = transactions.data ?? [];
+    const incs = incomes.data ?? [];
+    const todaySpent = sumAmounts(txs.filter((t) => isSameDay(dayjs(t.transactionDate), dayjs())).map((t) => t.amount));
+    const totalIncome = sumAmounts(incs.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
+    const spendable = calcSpendableBudget(totalIncome, targetRemainingAmount);
+    const totalExpense = sumAmounts(txs.map((t) => t.amount));
+    const available = calcAvailableToSpend(spendable, totalExpense);
+    return { todaySpent, totalIncome, spendable, totalExpense, available };
+  }, [transactions.data, incomes.data, targetRemainingAmount]);
 
   const isStatsLoading = cycle.isLoading || transactions.isLoading || incomes.isLoading || savingGoal.isLoading;
   const showStatsLoading = useDelayedLoading(isStatsLoading);
@@ -133,60 +135,62 @@ export default function CameraScreen() {
           </View>
         </View>
 
-        <View className="relative mx-4 mt-3 h-[392px] overflow-hidden rounded-frame bg-ink">
-          {permission?.granted ? (
-            <CameraView
-              ref={cameraRef}
-              style={{ flex: 1 }}
-              facing={facing}
-              flash={flash}
-              onCameraReady={() => setIsCameraReady(true)}
-            />
-          ) : (
-            <View className="flex-1 items-center justify-center gap-3 px-6">
-              <Text className="text-center text-[13px] text-white">
-                Cần quyền camera để chụp ảnh đăng bài
-              </Text>
-              <Pressable
-                onPress={requestPermission}
-                className="rounded-input bg-red px-4 py-2.5">
-                <Text className="font-display-bold text-[14px] text-white">Cấp quyền camera</Text>
-              </Pressable>
-            </View>
-          )}
-
-          <CornerBrackets />
-
-          {permission?.granted && (
-            <>
-              <View className="absolute right-4 top-16 gap-2.5">
-                <Pressable
-                  onPress={() => setFlash((f) => (f === 'off' ? 'on' : 'off'))}
-                  className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-                  {flash === 'off' ? (
-                    <ZapOff size={20} color={colors.ink} />
-                  ) : (
-                    <Zap size={20} color={colors.ink} />
-                  )}
-                </Pressable>
-                <Pressable
-                  onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))}
-                  className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-                  <RefreshCw size={20} color={colors.ink} />
-                </Pressable>
-              </View>
-
-              <View className="absolute left-14 right-14 top-5 h-8 items-center justify-center rounded-full bg-white/90">
-                <Text className="text-center text-[12px] font-display-bold text-ink">
-                  Chụp gì cũng được, cái ví cũng được 👛
-                </Text>
-              </View>
-            </>
-          )}
-        </View>
-
+        {/* Gesture vuốt lên bọc từ đây xuống hết (camera + biên lai) — không chỉ riêng biên lai —
+            để chạm vào đâu trong vùng camera cũng vuốt lên bảng tin được, không phải đúng 1 chỗ nhỏ. */}
         <GestureDetector gesture={openFeedGesture}>
-          <View>
+          <View style={{ flex: 1 }}>
+            <View className="relative mx-4 mt-3 h-[392px] overflow-hidden rounded-frame bg-ink">
+              {permission?.granted ? (
+                <CameraView
+                  ref={cameraRef}
+                  style={{ flex: 1 }}
+                  facing={facing}
+                  flash={flash}
+                  onCameraReady={() => setIsCameraReady(true)}
+                />
+              ) : (
+                <View className="flex-1 items-center justify-center gap-3 px-6">
+                  <Text className="text-center text-[13px] text-white">
+                    Cần quyền camera để chụp ảnh đăng bài
+                  </Text>
+                  <Pressable
+                    onPress={requestPermission}
+                    className="rounded-input bg-red px-4 py-2.5">
+                    <Text className="font-display-bold text-[14px] text-white">Cấp quyền camera</Text>
+                  </Pressable>
+                </View>
+              )}
+
+              <CornerBrackets />
+
+              {permission?.granted && (
+                <>
+                  <View className="absolute right-4 top-16 gap-2.5">
+                    <Pressable
+                      onPress={() => setFlash((f) => (f === 'off' ? 'on' : 'off'))}
+                      className="h-11 w-11 items-center justify-center rounded-input bg-paper">
+                      {flash === 'off' ? (
+                        <ZapOff size={20} color={colors.ink} />
+                      ) : (
+                        <Zap size={20} color={colors.ink} />
+                      )}
+                    </Pressable>
+                    <Pressable
+                      onPress={() => setFacing((f) => (f === 'back' ? 'front' : 'back'))}
+                      className="h-11 w-11 items-center justify-center rounded-input bg-paper">
+                      <RefreshCw size={20} color={colors.ink} />
+                    </Pressable>
+                  </View>
+
+                  <View className="absolute left-14 right-14 top-5 h-8 items-center justify-center rounded-full bg-white/90">
+                    <Text className="text-center text-[12px] font-display-bold text-ink">
+                      Chụp gì cũng được, cái ví cũng được 👛
+                    </Text>
+                  </View>
+                </>
+              )}
+            </View>
+
             <View className="mx-4 mt-4 overflow-hidden rounded-receipt bg-paper">
               <View className="flex-row items-center gap-4 px-4 py-3.5">
                 <View className="flex-1 gap-2">

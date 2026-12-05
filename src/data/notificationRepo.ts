@@ -15,7 +15,11 @@ function mapNotification(row: NotificationRow): AppNotification {
 
 export const notificationRepo = {
   async getNotifications(): Promise<AppNotification[]> {
-    const { data, error } = await supabase.from('notifications').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
     if (error) throw error;
     return data.map(mapNotification);
   },

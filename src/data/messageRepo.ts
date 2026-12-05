@@ -1,8 +1,10 @@
+import { resolveSignedUrls } from '@/lib/signedUrlCache';
 import { supabase } from '@/lib/supabase';
 import type { Conversation, Message } from '@/types';
 import type { MessageInsert, MessageRow, MyConversationRow } from '@/types/database';
 
 const BUCKET = 'post-images';
+const SIGNED_URL_TTL_SECONDS = 3600;
 
 async function requireUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -31,18 +33,12 @@ type MessageQueryRow = MessageRow & { referenced_post: ReferencedPostEmbed };
 const MESSAGE_SELECT =
   'id, conversation_id, sender_id, message_type, content, referenced_post_id, sent_at, delivered_at, seen_at, deleted_at, referenced_post:posts(image_url, amount, content)';
 
-async function resolveImageUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
-  if (error) throw error;
-  return data.signedUrl;
-}
-
-async function mapMessage(row: MessageQueryRow): Promise<Message> {
+function mapMessage(row: MessageQueryRow, imageUrlByPath: Map<string, string>): Message {
   let referencedPost: Message['referencedPost'];
   if (row.referenced_post_id) {
     referencedPost = row.referenced_post
       ? {
-          imageUrl: await resolveImageUrl(row.referenced_post.image_url),
+          imageUrl: imageUrlByPath.get(row.referenced_post.image_url) ?? row.referenced_post.image_url,
           amount: row.referenced_post.amount,
           content: row.referenced_post.content ?? undefined,
         }
@@ -59,6 +55,13 @@ async function mapMessage(row: MessageQueryRow): Promise<Message> {
     sentAt: row.sent_at,
     status: row.seen_at ? 'SEEN' : row.delivered_at ? 'DELIVERED' : 'SENT',
   };
+}
+
+/** 1 request cho cả loạt ảnh đính kèm, thay vì 1 request riêng mỗi tin nhắn. */
+async function mapMessages(rows: MessageQueryRow[]): Promise<Message[]> {
+  const paths = rows.flatMap((r) => (r.referenced_post ? [r.referenced_post.image_url] : []));
+  const imageUrlByPath = await resolveSignedUrls(BUCKET, paths, SIGNED_URL_TTL_SECONDS);
+  return rows.map((row) => mapMessage(row, imageUrlByPath));
 }
 
 export type SendMessageInput = {
@@ -119,7 +122,7 @@ export const messageRepo = {
       .eq('conversation_id', conversationId)
       .eq('user_id', myUserId);
 
-    return Promise.all(data.map(mapMessage));
+    return mapMessages(data);
   },
 
   async sendMessage(input: SendMessageInput): Promise<Message> {
@@ -140,6 +143,6 @@ export const messageRepo = {
       .overrideTypes<MessageQueryRow, { merge: false }>();
     if (error) throw error;
 
-    return mapMessage(data);
+    return (await mapMessages([data]))[0];
   },
 };

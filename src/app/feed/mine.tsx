@@ -98,9 +98,9 @@ export default function MyPostsScreen() {
             style={{ overflow: 'hidden' }}
             onLayout={(e) => onContainerLayout(e.nativeEvent.layout.height)}>
             <Animated.View style={stackStyle}>
-              {posts.map((p) => (
+              {posts.map((p, i) => (
                 <View key={p.id} style={{ height: pageHeight }}>
-                  <PostCard post={p} isMine />
+                  {Math.abs(i - index) <= 1 ? <PostCard post={p} isMine /> : null}
                 </View>
               ))}
             </Animated.View>

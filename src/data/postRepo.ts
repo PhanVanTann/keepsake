@@ -1,6 +1,7 @@
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system/legacy';
 
+import { resolveSignedUrls } from '@/lib/signedUrlCache';
 import { supabase } from '@/lib/supabase';
 import type { Category, Post, PostPrivacy, PostReaction, PostType, PostView, ReactionEmoji, User } from '@/types';
 import type { ExpenseTransactionRow, PostRow, PostUpdate, ReactionEmojiDb } from '@/types/database';
@@ -59,16 +60,8 @@ function mapCategory(row: CategoryEmbedRow): Category | undefined {
 }
 
 async function resolveImageUrls(paths: string[]): Promise<Map<string, string>> {
-  const uniquePaths = [...new Set(paths)];
-  const result = new Map<string, string>();
-  if (uniquePaths.length === 0) return result;
-
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(uniquePaths, SIGNED_URL_TTL_SECONDS);
-  if (error) throw error;
-  for (const item of data) {
-    if (item.path && item.signedUrl) result.set(item.path, item.signedUrl);
-  }
-  return result;
+  if (paths.length === 0) return new Map();
+  return resolveSignedUrls(BUCKET, paths, SIGNED_URL_TTL_SECONDS);
 }
 
 function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string): Post {
@@ -150,6 +143,7 @@ export const postRepo = {
       .is('deleted_at', null)
       .neq('user_id', myUserId)
       .order('created_at', { ascending: false })
+      .limit(60)
       .overrideTypes<PostQueryRow[], { merge: false }>();
     if (error) throw error;
     return mapPosts(data, myUserId);
@@ -163,6 +157,7 @@ export const postRepo = {
       .eq('user_id', myUserId)
       .is('deleted_at', null)
       .order('created_at', { ascending: false })
+      .limit(60)
       .overrideTypes<PostQueryRow[], { merge: false }>();
     if (error) throw error;
     return mapPosts(data, myUserId);

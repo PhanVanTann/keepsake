@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { Target, TriangleAlert } from 'lucide-react-native';
+import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { LeaderRow, MonoLabel, ProgressBar, Receipt } from '@/components/receipt';
@@ -25,28 +26,57 @@ type PaydayDashboardProps = {
 };
 
 export function PaydayDashboard({ cycle, transactions, incomes, savingGoal }: PaydayDashboardProps) {
-  const today = dayjs();
-  const cycleStart = dayjs(cycle.startDate);
-  const cycleEnd = dayjs(cycle.endDate ?? cycle.startDate);
-  const totalCycleDays = Math.max(1, cycleEnd.diff(cycleStart, 'day') + 1);
-  const daysElapsed = Math.min(totalCycleDays, Math.max(1, today.diff(cycleStart, 'day') + 1));
-
-  const totalIncome = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
-  const totalExpense = sumAmounts(transactions.map((t) => t.amount));
   const targetRemaining = savingGoal?.targetRemainingAmount ?? 0;
 
-  const spendable = calcSpendableBudget(totalIncome, targetRemaining);
-  const available = calcAvailableToSpend(spendable, totalExpense);
-  const usedPercent = clampPercent(spendable > 0 ? totalExpense / spendable : 0);
-  const dayProgressPercent = clampPercent(daysElapsed / totalCycleDays);
+  const {
+    totalIncome,
+    totalExpense,
+    spendable,
+    available,
+    usedPercent,
+    dayProgressPercent,
+    projectedEnd,
+    remainingMoney,
+    shortfall,
+    goalProgressPercent,
+    topCategories,
+  } = useMemo(() => {
+    const today = dayjs();
+    const cycleStart = dayjs(cycle.startDate);
+    const cycleEnd = dayjs(cycle.endDate ?? cycle.startDate);
+    const totalCycleDays = Math.max(1, cycleEnd.diff(cycleStart, 'day') + 1);
+    const daysElapsed = Math.min(totalCycleDays, Math.max(1, today.diff(cycleStart, 'day') + 1));
 
-  const avgDailySpend = calcAverageDailySpend(totalExpense, daysElapsed);
-  const projectedEnd = calcProjectedEndBalance(totalIncome, avgDailySpend, totalCycleDays);
-  const remainingMoney = totalIncome - totalExpense;
-  const shortfall = targetRemaining - projectedEnd;
-  const goalProgressPercent = clampPercent(targetRemaining > 0 ? projectedEnd / targetRemaining : 0);
+    const totalIncome = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
+    const totalExpense = sumAmounts(transactions.map((t) => t.amount));
 
-  const topCategories = breakdownByCategory(transactions).slice(0, 3);
+    const spendable = calcSpendableBudget(totalIncome, targetRemaining);
+    const available = calcAvailableToSpend(spendable, totalExpense);
+    const usedPercent = clampPercent(spendable > 0 ? totalExpense / spendable : 0);
+    const dayProgressPercent = clampPercent(daysElapsed / totalCycleDays);
+
+    const avgDailySpend = calcAverageDailySpend(totalExpense, daysElapsed);
+    const projectedEnd = calcProjectedEndBalance(totalIncome, avgDailySpend, totalCycleDays);
+    const remainingMoney = totalIncome - totalExpense;
+    const shortfall = targetRemaining - projectedEnd;
+    const goalProgressPercent = clampPercent(targetRemaining > 0 ? projectedEnd / targetRemaining : 0);
+
+    const topCategories = breakdownByCategory(transactions).slice(0, 3);
+
+    return {
+      totalIncome,
+      totalExpense,
+      spendable,
+      available,
+      usedPercent,
+      dayProgressPercent,
+      projectedEnd,
+      remainingMoney,
+      shortfall,
+      goalProgressPercent,
+      topCategories,
+    };
+  }, [cycle, transactions, incomes, targetRemaining]);
 
   return (
     <View className="gap-3">

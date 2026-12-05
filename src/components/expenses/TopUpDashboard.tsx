@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { LeaderRow, MonoLabel, Receipt } from '@/components/receipt';
@@ -15,25 +16,51 @@ type TopUpDashboardProps = {
 };
 
 export function TopUpDashboard({ cycle, transactions, incomes }: TopUpDashboardProps) {
-  const today = dayjs();
-  const cycleStart = dayjs(cycle.startDate);
-  const daysElapsed = Math.max(1, today.diff(cycleStart, 'day') + 1);
+  const {
+    incomeReceived,
+    totalExpense,
+    remaining,
+    avgDailySpend,
+    runwayDays,
+    runOutDate,
+    expectedIncome,
+    expectedDate,
+    dailyBudget,
+    topCategories,
+  } = useMemo(() => {
+    const today = dayjs();
+    const cycleStart = dayjs(cycle.startDate);
+    const daysElapsed = Math.max(1, today.diff(cycleStart, 'day') + 1);
 
-  const incomeReceived = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
-  const totalIncome = cycle.carriedOverAmount + incomeReceived;
-  const totalExpense = sumAmounts(transactions.map((t) => t.amount));
-  const remaining = totalIncome - totalExpense;
+    const incomeReceived = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
+    const totalIncome = cycle.carriedOverAmount + incomeReceived;
+    const totalExpense = sumAmounts(transactions.map((t) => t.amount));
+    const remaining = totalIncome - totalExpense;
 
-  const avgDailySpend = calcAverageDailySpend(totalExpense, daysElapsed);
-  const runwayDays = calcRunwayDays(remaining, avgDailySpend);
-  const runOutDate = Number.isFinite(runwayDays) ? today.add(runwayDays, 'day') : undefined;
+    const avgDailySpend = calcAverageDailySpend(totalExpense, daysElapsed);
+    const runwayDays = calcRunwayDays(remaining, avgDailySpend);
+    const runOutDate = Number.isFinite(runwayDays) ? today.add(runwayDays, 'day') : undefined;
 
-  const expectedIncome = incomes.find((i) => i.status === 'EXPECTED' && i.expectedDate);
-  const expectedDate = expectedIncome ? dayjs(expectedIncome.expectedDate) : undefined;
-  const daysUntilExpected = expectedDate ? Math.max(0, expectedDate.diff(today, 'day')) : undefined;
-  const dailyBudget = daysUntilExpected !== undefined ? calcDailyBudgetUntil(remaining, daysUntilExpected) : undefined;
+    const expectedIncome = incomes.find((i) => i.status === 'EXPECTED' && i.expectedDate);
+    const expectedDate = expectedIncome ? dayjs(expectedIncome.expectedDate) : undefined;
+    const daysUntilExpected = expectedDate ? Math.max(0, expectedDate.diff(today, 'day')) : undefined;
+    const dailyBudget = daysUntilExpected !== undefined ? calcDailyBudgetUntil(remaining, daysUntilExpected) : undefined;
 
-  const topCategories = breakdownByCategory(transactions).slice(0, 2);
+    const topCategories = breakdownByCategory(transactions).slice(0, 2);
+
+    return {
+      incomeReceived,
+      totalExpense,
+      remaining,
+      avgDailySpend,
+      runwayDays,
+      runOutDate,
+      expectedIncome,
+      expectedDate,
+      dailyBudget,
+      topCategories,
+    };
+  }, [cycle, transactions, incomes]);
 
   return (
     <View className="gap-3">

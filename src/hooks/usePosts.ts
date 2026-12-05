@@ -74,9 +74,16 @@ export function useReactToPost() {
   return useMutation({
     mutationFn: ({ postId, emoji }: { postId: string; emoji: ReactionEmoji }) =>
       postRepo.reactToPost(postId, emoji),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['feed'] });
-      queryClient.invalidateQueries({ queryKey: ['myPosts'] });
+    // reactToPost đã trả về bài đã cập nhật — vá đúng 1 bài trong cache thay vì tải lại cả feed
+    // (feed có thể cả chục bài, mỗi bài kèm 1 ảnh phải xin signed URL lại).
+    onSuccess: (updatedPost) => {
+      queryClient.setQueryData<Post[]>(['feed'], (old) =>
+        old?.map((p) => (p.id === updatedPost.id ? updatedPost : p))
+      );
+      queryClient.setQueryData<Post[]>(['myPosts'], (old) =>
+        old?.map((p) => (p.id === updatedPost.id ? updatedPost : p))
+      );
+      queryClient.setQueryData(['post', updatedPost.id], updatedPost);
     },
   });
 }

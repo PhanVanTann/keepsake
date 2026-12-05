@@ -83,9 +83,11 @@ export default function FeedScreen() {
               style={{ overflow: 'hidden' }}
               onLayout={(e) => onContainerLayout(e.nativeEvent.layout.height)}>
               <Animated.View style={stackStyle}>
-                {posts.map((p) => (
+                {posts.map((p, i) => (
                   <View key={p.id} style={{ height: pageHeight }}>
-                    <PostCard post={p} />
+                    {/* Chỉ mount bài gần vị trí đang xem — feed dài hàng trăm bài không nên
+                        dựng hết ảnh + xin signed URL cùng lúc, chỉ cần layout giữ đúng chỗ. */}
+                    {Math.abs(i - index) <= 1 ? <PostCard post={p} /> : null}
                   </View>
                 ))}
               </Animated.View>
