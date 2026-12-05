@@ -178,13 +178,13 @@ export const expenseRepo = {
     return mapRecurring(data);
   },
 
-  /** Số lần mỗi danh mục được dùng, tính trên toàn bộ lịch sử (mọi chu kỳ). */
+  /** Số lần mỗi danh mục được dùng, tính trên toàn bộ lịch sử (mọi chu kỳ) — đếm ngay trong DB. */
   async getCategoryUsageCounts(): Promise<Record<string, number>> {
-    const { data, error } = await supabase.from('expense_transactions').select('category_id').is('deleted_at', null);
+    const { data, error } = await supabase.rpc('get_category_usage_counts');
     if (error) throw error;
     const counts: Record<string, number> = {};
     for (const row of data) {
-      counts[row.category_id] = (counts[row.category_id] ?? 0) + 1;
+      counts[row.category_id] = Number(row.usage_count);
     }
     return counts;
   },

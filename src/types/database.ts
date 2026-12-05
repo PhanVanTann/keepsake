@@ -479,6 +479,10 @@ export type Database = {
         Args: { p_blocked_id: string };
         Returns: undefined;
       };
+      get_category_usage_counts: {
+        Args: Record<string, never>;
+        Returns: { category_id: string; usage_count: number }[];
+      };
     };
   };
 };
