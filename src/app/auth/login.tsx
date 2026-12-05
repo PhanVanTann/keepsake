@@ -34,7 +34,7 @@ export default function LoginScreen() {
       const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
       if (exchangeError) throw exchangeError;
 
-      router.replace('/auth/finance-setup');
+      router.replace('/');
     } catch (e) {
       Alert.alert('Đăng nhập thất bại', e instanceof Error ? e.message : 'Có lỗi xảy ra, thử lại nhé.');
     } finally {
