@@ -17,20 +17,27 @@ type ActivitySheetProps = {
 export function ActivitySheet({ visible, post, onClose }: ActivitySheetProps) {
   const [filter, setFilter] = useState<ReactionEmoji | 'all'>('all');
 
-  const chips = useMemo(() => {
-    const uniqueEmojis = Array.from(new Set(post.reactions.map((r) => r.emoji)));
-    return [
+  // 1 lượt duy nhất qua reactions để vừa đếm theo từng emoji, vừa dựng Set user đã thả — tránh
+  // phải .filter()/.some() quét lại mảng reactions cho mỗi emoji/mỗi viewer bên dưới.
+  const { chips, reactedUserIds } = useMemo(() => {
+    const countByEmoji = new Map<ReactionEmoji, number>();
+    const reactedUserIds = new Set<string>();
+    for (const r of post.reactions) {
+      countByEmoji.set(r.emoji, (countByEmoji.get(r.emoji) ?? 0) + 1);
+      reactedUserIds.add(r.userId);
+    }
+    const chips = [
       { key: 'all' as const, label: 'Tất cả', count: post.reactions.length },
-      ...uniqueEmojis.map((emoji) => ({
-        key: emoji,
-        label: emoji,
-        count: post.reactions.filter((r) => r.emoji === emoji).length,
-      })),
+      ...Array.from(countByEmoji.entries()).map(([emoji, count]) => ({ key: emoji, label: emoji, count })),
     ];
+    return { chips, reactedUserIds };
   }, [post.reactions]);
 
   const rows = filter === 'all' ? post.reactions : post.reactions.filter((r) => r.emoji === filter);
-  const unreactedViewers = post.views.filter((v) => !post.reactions.some((r) => r.userId === v.viewerId));
+  const unreactedViewers = useMemo(
+    () => post.views.filter((v) => !reactedUserIds.has(v.viewerId)),
+    [post.views, reactedUserIds]
+  );
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
