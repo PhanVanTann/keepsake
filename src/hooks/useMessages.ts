@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { messageRepo, type SendMessageInput } from '@/data';
+import { messageRepo, MESSAGES_PAGE_SIZE, type SendMessageInput } from '@/data';
 import { supabase } from '@/lib/supabase';
 import type { Message } from '@/types';
 
@@ -9,18 +9,36 @@ export function useConversations() {
   return useQuery({ queryKey: ['conversations'], queryFn: messageRepo.getConversations });
 }
 
-function appendMessage(old: Message[] | undefined, message: Message): Message[] {
-  if (!old) return [message];
-  if (old.some((m) => m.id === message.id)) return old;
-  return [...old, message];
+type MessagePages = InfiniteData<Message[], string | undefined>;
+
+/**
+ * Chèn 1 tin mới vào trang MỚI NHẤT (pages[0], sắp xếp mới nhất trước). Bỏ qua nếu đã có — tin
+ * mình tự gửi về theo cả 2 đường (kết quả mutation + sự kiện realtime), không chặn thì sẽ lặp.
+ */
+function prependMessage(old: MessagePages | undefined, message: Message): MessagePages | undefined {
+  if (!old) return old;
+  if (old.pages.some((page) => page.some((m) => m.id === message.id))) return old;
+  const [newest = [], ...rest] = old.pages;
+  return { ...old, pages: [[message, ...newest], ...rest] };
 }
 
-/** Tin nhắn (tối đa 1 trang gần nhất) + Realtime: bên kia gửi là tự thêm vào, không tải lại cả danh sách. */
+/**
+ * Tin nhắn, phân trang từ mới tới cũ + Realtime.
+ *
+ * Dùng useInfiniteQuery chứ không phải useQuery + tự ghép mảng: useInfiniteQuery tải lại TOÀN BỘ
+ * các trang đã tải khi dữ liệu hết hạn, còn cách tự ghép thì mỗi lần tải lại chỉ trả về trang mới
+ * nhất — mất sạch phần "tin cũ" người dùng vừa bấm tải thêm.
+ */
 export function useMessages(conversationId: string) {
   const queryClient = useQueryClient();
-  const query = useQuery({
+  const query = useInfiniteQuery({
     queryKey: ['messages', conversationId],
-    queryFn: () => messageRepo.getMessages(conversationId),
+    queryFn: ({ pageParam }) => messageRepo.getMessages(conversationId, pageParam),
+    initialPageParam: undefined as string | undefined,
+    // Trang trả về mới-nhất-trước nên phần tử cuối là tin cũ nhất của trang → mốc cho trang kế.
+    // Trang chưa đầy nghĩa là đã chạm đáy lịch sử.
+    getNextPageParam: (lastPage) =>
+      lastPage.length < MESSAGES_PAGE_SIZE ? undefined : lastPage[lastPage.length - 1]?.sentAt,
     enabled: !!conversationId,
   });
 
@@ -34,7 +52,7 @@ export function useMessages(conversationId: string) {
         async (payload) => {
           try {
             const message = await messageRepo.getMessageById((payload.new as { id: string }).id);
-            queryClient.setQueryData<Message[]>(['messages', conversationId], (old) => appendMessage(old, message));
+            queryClient.setQueryData<MessagePages>(['messages', conversationId], (old) => prependMessage(old, message));
           } catch {
             queryClient.invalidateQueries({ queryKey: ['messages', conversationId] });
           }
@@ -51,29 +69,14 @@ export function useMessages(conversationId: string) {
   return query;
 }
 
-/** Tải thêm tin nhắn cũ hơn (vuốt lên đầu đoạn chat) — chỉ chèn thêm, không tải lại trang đang có. */
-export function useLoadOlderMessages(conversationId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const current = queryClient.getQueryData<Message[]>(['messages', conversationId]) ?? [];
-      const oldest = current[0];
-      if (!oldest) return [];
-      return messageRepo.getMessages(conversationId, oldest.sentAt);
-    },
-    onSuccess: (olderMessages) => {
-      if (olderMessages.length === 0) return;
-      queryClient.setQueryData<Message[]>(['messages', conversationId], (old) => [...olderMessages, ...(old ?? [])]);
-    },
-  });
-}
-
 export function useSendMessage() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SendMessageInput) => messageRepo.sendMessage(input),
     onSuccess: (sentMessage, variables) => {
-      queryClient.setQueryData<Message[]>(['messages', variables.conversationId], (old) => appendMessage(old, sentMessage));
+      queryClient.setQueryData<MessagePages>(['messages', variables.conversationId], (old) =>
+        prependMessage(old, sentMessage)
+      );
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
   });
@@ -106,7 +109,12 @@ export function useReplyToPost() {
       const conversation = await messageRepo.getOrCreateConversationWithFriend(friendId);
       return messageRepo.sendMessage({ conversationId: conversation.id, content, referencedPostId });
     },
-    onSuccess: () => {
+    // Cũng phải chèn vào cache tin nhắn như useSendMessage — màn chat lúc này chưa mở nên Realtime
+    // không giúp được, không chèn thì mở chat trong 30s sau sẽ không thấy tin mình vừa trả lời.
+    onSuccess: (sentMessage) => {
+      queryClient.setQueryData<MessagePages>(['messages', sentMessage.conversationId], (old) =>
+        prependMessage(old, sentMessage)
+      );
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
   });

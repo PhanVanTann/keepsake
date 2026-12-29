@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { AmountStamp, Avatar, Receipt } from '@/components/receipt';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { formatRelativeTime } from '@/lib/date';
+import { thumbnailImageSource } from '@/lib/imageSource';
 import { PRIVACY_LABEL } from '@/lib/privacy';
 import { colors } from '@/theme/tokens';
 import type { Post } from '@/types';
@@ -33,14 +34,7 @@ export function PostCard({ post, isMine = false }: PostCardProps) {
       </View>
 
       <View className="h-[330px] overflow-hidden rounded-receipt bg-ink">
-        <Image
-          source={{
-            uri: post.imageThumbnailUrl ?? post.imageUrl,
-            cacheKey: post.imageThumbnailPath ?? post.imagePath,
-          }}
-          style={{ flex: 1 }}
-          contentFit="cover"
-        />
+        <Image source={thumbnailImageSource(post)} style={{ flex: 1 }} contentFit="cover" />
       </View>
 
       {post.content && <Text className="text-[15px] leading-[21.75px] text-ink">{post.content}</Text>}

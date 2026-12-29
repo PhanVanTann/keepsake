@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LeaderRow, ZigzagEdge } from '@/components/receipt';
 import { useDeletePost, usePost, useTransaction } from '@/hooks';
+import { fullImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
 import { colors } from '@/theme/tokens';
 
@@ -69,11 +70,7 @@ export default function TransactionDetailScreen() {
 
               {post.data && (
                 <View className="h-[220px] overflow-hidden rounded-receipt bg-ink">
-                  <Image
-                    source={{ uri: post.data.imageUrl, cacheKey: post.data.imagePath }}
-                    style={{ flex: 1 }}
-                    contentFit="cover"
-                  />
+                  <Image source={fullImageSource(post.data)} style={{ flex: 1 }} contentFit="cover" />
                 </View>
               )}
 

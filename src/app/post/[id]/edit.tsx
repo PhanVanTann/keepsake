@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AudienceSheet } from '@/components/post/AudienceSheet';
 import { cn } from '@/lib/cn';
 import { categoryIcons } from '@/lib/categoryIcons';
+import { fullImageSource } from '@/lib/imageSource';
 import { formatVnd, groupThousands } from '@/lib/money';
 import { PRIVACY_LABEL } from '@/lib/privacy';
 import { useCategories, useFriends, usePost, useUpdatePost } from '@/hooks';
@@ -82,11 +83,7 @@ export default function PostEditScreen() {
         <ScrollView showsVerticalScrollIndicator={false}>
           <View className="mx-4 mt-3 flex-row gap-3">
             <View className="h-[120px] w-[120px] overflow-hidden rounded-receipt bg-ink">
-              <Image
-                source={{ uri: post.data.imageUrl, cacheKey: post.data.imagePath }}
-                style={{ flex: 1 }}
-                contentFit="cover"
-              />
+              <Image source={fullImageSource(post.data)} style={{ flex: 1 }} contentFit="cover" />
             </View>
             <Text className="flex-1 self-center text-[12px] leading-[18px] text-muted">
               Muốn đổi ảnh thì xoá bài rồi chụp lại, để bạn bè không bị "lừa" ảnh cũ 😄

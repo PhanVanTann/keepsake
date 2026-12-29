@@ -111,6 +111,12 @@ export function useReactToPost() {
     // chạy ngầm, onSuccess thay bằng dữ liệu thật, onError hoàn lại nếu thất bại.
     onMutate: async ({ postId, emoji }) => {
       if (!myUserId) return undefined;
+      // Huỷ các lần tải đang chạy dở, không thì kết quả cũ về sau sẽ ghi đè mất bản vá lạc quan.
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ['feed'] }),
+        queryClient.cancelQueries({ queryKey: ['myPosts'] }),
+        queryClient.cancelQueries({ queryKey: ['post', postId] }),
+      ]);
       const previous: ReactMutationContext = {
         feed: queryClient.getQueryData<Post[]>(['feed']),
         myPosts: queryClient.getQueryData<Post[]>(['myPosts']),

@@ -1,7 +1,7 @@
 export { expenseRepo } from './expenseRepo';
 export { friendRepo } from './friendRepo';
 export { incomeRepo } from './incomeRepo';
-export { messageRepo } from './messageRepo';
+export { messageRepo, MESSAGES_PAGE_SIZE } from './messageRepo';
 export { moderationRepo } from './moderationRepo';
 export { notificationRepo } from './notificationRepo';
 export { postRepo } from './postRepo';

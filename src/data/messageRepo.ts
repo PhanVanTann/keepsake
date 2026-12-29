@@ -5,7 +5,7 @@ import type { MessageInsert, MessageRow, MyConversationRow } from '@/types/datab
 
 const BUCKET = 'post-images';
 const SIGNED_URL_TTL_SECONDS = 3600;
-const PAGE_SIZE = 50;
+export const MESSAGES_PAGE_SIZE = 50;
 
 async function requireUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -117,9 +117,12 @@ export const messageRepo = {
   },
 
   /**
-   * Tải tối đa `PAGE_SIZE` tin nhắn gần nhất (hoặc cũ hơn mốc `before`, dùng để tải thêm tin cũ) —
-   * trước đây tải hết toàn bộ lịch sử 1 lần, hội thoại càng dài càng chậm mở. Chỉ đánh dấu đã đọc
-   * ở lần tải đầu (không có `before`) — tải thêm tin cũ không tính là "vừa xem tin mới nhất".
+   * Tải tối đa `MESSAGES_PAGE_SIZE` tin nhắn gần nhất (hoặc cũ hơn mốc `before`, dùng để tải thêm
+   * tin cũ) — trước đây tải hết toàn bộ lịch sử 1 lần, hội thoại càng dài càng chậm mở. Chỉ đánh
+   * dấu đã đọc ở lần tải đầu (không có `before`) — tải thêm tin cũ không tính là "vừa xem tin mới".
+   *
+   * Trả về MỚI NHẤT TRƯỚC (giống thứ tự DB trả) để khớp FlatList `inverted` ở màn chat: phần tử
+   * đầu mảng vẽ ở dưới cùng, nên mở chat là thấy ngay tin mới nhất, khỏi cần tự cuộn.
    */
   async getMessages(conversationId: string, before?: string): Promise<Message[]> {
     const myUserId = await requireUserId();
@@ -130,7 +133,7 @@ export const messageRepo = {
       .eq('conversation_id', conversationId)
       .is('deleted_at', null)
       .order('sent_at', { ascending: false })
-      .limit(PAGE_SIZE);
+      .limit(MESSAGES_PAGE_SIZE);
     if (before) query = query.lt('sent_at', before);
 
     const { data, error } = await query.overrideTypes<MessageQueryRow[], { merge: false }>();
@@ -144,8 +147,7 @@ export const messageRepo = {
         .eq('user_id', myUserId);
     }
 
-    const mapped = await mapMessages(data);
-    return mapped.reverse();
+    return mapMessages(data);
   },
 
   /** 1 tin nhắn duy nhất (đã join đủ thông tin bài đính kèm) — dùng để thêm tin mới vào cache mà không phải tải lại cả danh sách. */

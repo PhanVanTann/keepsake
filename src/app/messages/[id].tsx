@@ -3,11 +3,12 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check, CheckCheck, ChevronLeft, Send } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/receipt';
-import { useAuth, useConversations, useKeyboardVisible, useLoadOlderMessages, useMessages, useSendMessage } from '@/hooks';
+import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
+import { thumbnailImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
 import { colors } from '@/theme/tokens';
 import type { Message } from '@/types';
@@ -17,21 +18,23 @@ export default function ChatScreen() {
   const { session } = useAuth();
   const conversations = useConversations();
   const messages = useMessages(id);
-  const loadOlder = useLoadOlderMessages(id);
   const sendMessage = useSendMessage();
   const [text, setText] = useState('');
-  const [noMoreOlder, setNoMoreOlder] = useState(false);
   const keyboardVisible = useKeyboardVisible();
 
   const conversation = conversations.data?.find((c) => c.id === id);
 
+  // Mới nhất trước, khớp FlatList `inverted` (phần tử đầu vẽ ở dưới cùng).
+  const rows = useMemo(() => messages.data?.pages.flat() ?? [], [messages.data]);
+  const newestId = rows[0]?.id;
+
   const dayLabel = useMemo(() => {
-    const last = messages.data?.[messages.data.length - 1];
-    if (!last) return '';
-    const d = dayjs(last.sentAt);
+    const newest = rows[0];
+    if (!newest) return '';
+    const d = dayjs(newest.sentAt);
     const prefix = d.isSame(dayjs(), 'day') ? 'HÔM NAY' : d.format('DD.MM');
     return `${prefix} · ${d.format('HH:mm')}`;
-  }, [messages.data]);
+  }, [rows]);
 
   function handleSend() {
     const trimmed = text.trim();
@@ -66,42 +69,43 @@ export default function ChatScreen() {
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 56 : 0}>
-          <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingTop: 16, gap: 10 }} showsVerticalScrollIndicator={false}>
-            {!noMoreOlder && (messages.data?.length ?? 0) > 0 && (
-              <Pressable
-                onPress={() =>
-                  loadOlder.mutate(undefined, {
-                    onSuccess: (older) => {
-                      if (older.length === 0) setNoMoreOlder(true);
-                    },
-                  })
-                }
-                disabled={loadOlder.isPending}
-                className="self-center px-3 py-2">
-                <Text className="text-[12px] font-display-semibold text-muted">
-                  {loadOlder.isPending ? 'Đang tải…' : 'Tải tin nhắn cũ hơn'}
-                </Text>
-              </Pressable>
+          {/* inverted: mở chat là thấy ngay tin mới nhất ở dưới cùng, khỏi phải tự cuộn xuống;
+              cuộn lên đầu đoạn chat thì tự tải thêm tin cũ (onEndReached của list đảo = phía trên). */}
+          <FlatList
+            className="flex-1 px-4"
+            inverted
+            data={rows}
+            keyExtractor={(m) => m.id}
+            contentContainerStyle={{ paddingTop: 16, gap: 10 }}
+            showsVerticalScrollIndicator={false}
+            onEndReached={() => {
+              if (messages.hasNextPage && !messages.isFetchingNextPage) messages.fetchNextPage();
+            }}
+            onEndReachedThreshold={0.4}
+            renderItem={({ item }) => (
+              <MessageBubble message={item} isMe={item.senderId === session?.user.id} isLast={item.id === newestId} />
             )}
-
-            {dayLabel ? (
-              <Text className="self-center font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
-            ) : null}
-
-            {(messages.data ?? []).map((m, i) => (
-              <MessageBubble
-                key={m.id}
-                message={m}
-                isMe={m.senderId === session?.user.id}
-                isLast={i === (messages.data?.length ?? 0) - 1}
-              />
-            ))}
-
-            {(messages.data ?? []).length === 0 && !messages.isLoading && (
-              <Text className="mt-10 text-center text-[13px] text-muted">Chưa có tin nhắn nào, bắt đầu chào hỏi đi!</Text>
-            )}
-            {messages.isLoading && <Text className="mt-10 text-center text-[13px] text-muted">Đang tải…</Text>}
-          </ScrollView>
+            // Trong list đảo, "header" nằm ở DƯỚI cùng và "footer" ở TRÊN cùng.
+            ListHeaderComponent={
+              dayLabel ? (
+                <Text className="self-center font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
+              ) : null
+            }
+            ListFooterComponent={
+              messages.isFetchingNextPage ? (
+                <View className="py-3">
+                  <ActivityIndicator color={colors.muted} />
+                </View>
+              ) : null
+            }
+            ListEmptyComponent={
+              messages.isLoading ? (
+                <Text className="mt-10 text-center text-[13px] text-muted">Đang tải…</Text>
+              ) : (
+                <Text className="mt-10 text-center text-[13px] text-muted">Chưa có tin nhắn nào, bắt đầu chào hỏi đi!</Text>
+              )
+            }
+          />
 
           <View
             className={
@@ -141,14 +145,7 @@ function MessageBubble({ message, isMe, isLast }: { message: Message; isMe: bool
           {message.referencedPost ? (
             <View className="w-full flex-row items-center gap-2.5 border-l-[3px] border-red bg-paper p-2.5">
               <View className="h-14 w-14 overflow-hidden rounded-receipt bg-ink">
-                <Image
-                  source={{
-                    uri: message.referencedPost.imageThumbnailUrl ?? message.referencedPost.imageUrl,
-                    cacheKey: message.referencedPost.imageThumbnailPath ?? message.referencedPost.imagePath,
-                  }}
-                  style={{ flex: 1 }}
-                  contentFit="cover"
-                />
+                <Image source={thumbnailImageSource(message.referencedPost)} style={{ flex: 1 }} contentFit="cover" />
               </View>
               <View className="min-w-0 flex-1">
                 {message.referencedPost.amount > 0 && (
