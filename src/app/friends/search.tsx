@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { ChevronLeft, Plus, Search } from 'lucide-react-native';
+import { Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, BackButton } from '@/components/receipt';
 import { useSearchByContact, useSendFriendRequest } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -24,9 +24,7 @@ export default function FriendSearchScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <View className="h-11 flex-1 flex-row items-center gap-2 rounded-input border-[1.5px] border-ink bg-paper px-3">
             <Search size={18} color={colors.ink} />
             <TextInput

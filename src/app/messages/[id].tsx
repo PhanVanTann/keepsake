@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, CheckCheck, ChevronLeft, Send } from 'lucide-react-native';
+import { Check, CheckCheck, Send } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, BackButton } from '@/components/receipt';
 import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
 import { buildChatDayLabels } from '@/lib/date';
 import { thumbnailImageSource } from '@/lib/imageSource';
@@ -50,9 +50,7 @@ export default function ChatScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-14 flex-row items-center gap-2.5 border-b border-line px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Avatar name={conversation.friend.displayName} avatarUrl={conversation.friend.avatarUrl} size={40} />
           <View>
             <Text className="font-display-extrabold text-[16px] text-ink">{conversation.friend.displayName}</Text>

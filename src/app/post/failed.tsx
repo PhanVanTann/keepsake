@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronLeft, RotateCcw } from 'lucide-react-native';
+import { RotateCcw } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ZigzagEdge } from '@/components/receipt';
+import { BackButton, ZigzagEdge } from '@/components/receipt';
 import { useCreatePost } from '@/hooks';
 import { formatVnd } from '@/lib/money';
 import { usePostDraftStore } from '@/store/postDraftStore';
@@ -46,9 +46,7 @@ export default function PostFailedScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center justify-between px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Text className="font-display-extrabold text-[17px] text-ink">Ghi khoản chi</Text>
           <View className="w-11" />
         </View>

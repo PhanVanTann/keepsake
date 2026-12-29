@@ -1,11 +1,12 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
-import { ChevronLeft, Repeat } from 'lucide-react-native';
+import { Repeat } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/components/loading';
+import { BackButton } from '@/components/receipt';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
 import {
@@ -62,9 +63,7 @@ export default function RecurringScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Text className="font-display-extrabold text-[20px] text-ink">Chi định kỳ</Text>
         </View>
 

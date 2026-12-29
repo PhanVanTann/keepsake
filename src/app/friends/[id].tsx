@@ -1,11 +1,11 @@
 import dayjs from 'dayjs';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, ChevronLeft, Ellipsis, MessageCircle } from 'lucide-react-native';
+import { Check, Ellipsis, MessageCircle } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, BackButton } from '@/components/receipt';
 import { useBlockUser, useFriendPosts, useFriends, useOpenConversationWithFriend } from '@/hooks';
 import { thumbnailImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
@@ -61,9 +61,7 @@ export default function FriendProfileScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center justify-between px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Pressable
             onPress={handleOptions}
             accessibilityLabel="Tuỳ chọn: chặn"

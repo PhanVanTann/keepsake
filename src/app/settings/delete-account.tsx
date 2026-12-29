@@ -1,11 +1,10 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LeaderRow, MonoLabel, Receipt } from '@/components/receipt';
+import { BackButton, LeaderRow, MonoLabel, Receipt } from '@/components/receipt';
 import { useFriends, useMyPosts, useRequestAccountDeletion } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
@@ -32,9 +31,7 @@ export default function DeleteAccountScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Text className="font-display-extrabold text-[20px] text-ink">Xoá tài khoản</Text>
         </View>
 

@@ -1,11 +1,10 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, ZigzagEdge } from '@/components/receipt';
+import { Avatar, BackButton, ZigzagEdge } from '@/components/receipt';
 import { useInvitePreview, useRedeemInviteCode } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -47,9 +46,7 @@ export default function FriendScanScreen() {
     <View className="flex-1 bg-[#1E2126]">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <View className="h-[38px] flex-1 flex-row rounded-input bg-[#3A3D44] p-[3px]">
             <Pressable onPress={() => router.replace('/friends/qr')} className="flex-1 items-center justify-center">
               <Text className="font-display-semibold text-[14px] text-[#E1E4E8]">Mã của tôi</Text>

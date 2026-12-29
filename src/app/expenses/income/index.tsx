@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ConfirmIncomeModal } from '@/components/expenses/ConfirmIncomeModal';
 import { Skeleton } from '@/components/loading';
+import { BackButton } from '@/components/receipt';
 import { useConfirmIncome, useCurrentCycle, useDelayedLoading, useIncomes, useTransactions } from '@/hooks';
 import { INCOME_SOURCE_META } from '@/lib/incomeSource';
 import { formatVnd, sumAmounts } from '@/lib/money';
@@ -43,9 +43,7 @@ export default function IncomeScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <View>
             <Text className="font-mono-bold text-[12px] tracking-[1px] text-muted">
               {cycle.data?.moneyMode === 'TOP_UP' ? 'KIỂU: LÚC CÓ LÚC KHÔNG' : 'KIỂU: ĐỀU ĐẶN'}

@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import {
   ArrowUp,
   Bell,
-  ChevronLeft,
   Heart,
   MessageCircle,
   TriangleAlert,
@@ -14,6 +13,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/receipt';
 import { useDelayedLoading, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
@@ -56,9 +56,7 @@ export default function NotificationsScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Text className="flex-1 font-display-extrabold text-[20px] text-ink">Thông báo</Text>
           <Pressable onPress={handleMarkAllRead} className="h-10 items-center justify-center rounded-input px-3">
             <Text className="font-display-bold text-[13px] text-muted">Đọc hết</Text>

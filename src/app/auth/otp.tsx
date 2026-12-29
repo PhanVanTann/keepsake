@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/receipt';
 import { colors } from '@/theme/tokens';
 
 const LENGTH = 6;
@@ -33,9 +33,7 @@ export default function AuthOtpScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 justify-center px-3">
-          <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
         </View>
 
         <View className="px-4 pt-6">

@@ -1,4 +1,5 @@
 export { AmountStamp } from './AmountStamp';
+export { BackButton } from './BackButton';
 export { Avatar } from './Avatar';
 export { BottomNav, type BottomNavKey } from './BottomNav';
 export { LeaderRow } from './LeaderRow';
