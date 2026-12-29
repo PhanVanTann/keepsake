@@ -83,19 +83,6 @@ export const friendRepo = {
     return row ? mapPublicProfile(row) : undefined;
   },
 
-  async hasSentRequest(userId: string): Promise<boolean> {
-    const myUserId = await requireUserId();
-    const { data, error } = await supabase
-      .from('friend_requests')
-      .select('id')
-      .eq('sender_id', myUserId)
-      .eq('receiver_id', userId)
-      .eq('status', 'PENDING')
-      .maybeSingle();
-    if (error) throw error;
-    return !!data;
-  },
-
   /** Gửi lời mời kết bạn — cần người kia đồng ý (không tự động thành bạn). */
   async sendFriendRequest(userId: string): Promise<void> {
     const myUserId = await requireUserId();
