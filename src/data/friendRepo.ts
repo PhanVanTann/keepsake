@@ -103,42 +103,25 @@ export const friendRepo = {
     if (error) throw error;
   },
 
-  /** Xem trước tên/avatar của người bị quét QR, trước khi bấm "Kết bạn ngay". */
-  async getUserPreview(userId: string): Promise<User | undefined> {
-    const { data, error } = await supabase.rpc('get_public_profile', { p_user_id: userId });
+  /**
+   * Mã QR "của tôi" — KHÔNG nhúng thẳng user_id (ai biết được UUID của ai đó, vd lộ qua danh
+   * sách cảm xúc trên 1 bài, là ép kết bạn được luôn, không cần quét gì cả). Tái dùng invite_links:
+   * có hạn dùng, 1 lần dùng, và chỉ redeem được qua redeem_invite_link.
+   */
+  async getMyQrCode(): Promise<string> {
+    const { data, error } = await supabase.rpc('get_or_create_my_qr_code');
     if (error) throw error;
-    const row = data[0];
-    return row ? mapPublicProfile(row) : undefined;
-  },
-
-  /** Thành bạn ngay — dùng cho quét mã QR / bấm link mời. */
-  async addFriendDirect(userId: string): Promise<Friend> {
-    const { error } = await supabase.rpc('add_friend_direct', { p_other_user_id: userId });
-    if (error) throw error;
-
-    const { data, error: profileError } = await supabase.rpc('get_public_profile', { p_user_id: userId });
-    if (profileError) throw profileError;
-    const row = data[0];
-    if (!row) throw new Error('Không tìm thấy người dùng này');
-    return { ...mapPublicProfile(row), friendsSince: new Date().toISOString() };
+    return data;
   },
 
   /** Xem trước ai đã gửi link mời ở /invite/[code] — gọi được cả khi chưa đăng nhập. */
   async getInvitePreview(code: string): Promise<{ inviterId: string; inviter: User; expiresAt: string } | undefined> {
-    const { data: link, error: linkError } = await supabase
-      .from('invite_links')
-      .select('inviter_id, expires_at, used_by')
-      .eq('code', code)
-      .maybeSingle();
-    if (linkError) throw linkError;
-    if (!link) return undefined;
-
-    const { data, error: profileError } = await supabase.rpc('get_public_profile', { p_user_id: link.inviter_id });
-    if (profileError) throw profileError;
+    const { data, error } = await supabase.rpc('get_invite_preview', { p_code: code });
+    if (error) throw error;
     const row = data[0];
     if (!row) return undefined;
 
-    return { inviterId: link.inviter_id, inviter: mapPublicProfile(row), expiresAt: link.expires_at };
+    return { inviterId: row.user_id, inviter: mapPublicProfile(row), expiresAt: row.expires_at };
   },
 
   /** Bấm link mời sau khi đã đăng nhập — thành bạn ngay với người mời, trả về inviter_id. */

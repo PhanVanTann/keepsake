@@ -7,31 +7,31 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, ZigzagEdge } from '@/components/receipt';
 import { friendRepo } from '@/data';
-import { useAddFriendDirect } from '@/hooks';
+import { useRedeemInviteCode } from '@/hooks';
 import { colors } from '@/theme/tokens';
 import type { User } from '@/types';
 
 export default function FriendScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
-  const [found, setFound] = useState<User | null>(null);
+  const [found, setFound] = useState<{ code: string; user: User } | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const addFriend = useAddFriendDirect();
+  const redeemCode = useRedeemInviteCode();
   const scanningRef = useRef(false);
 
   async function handleScanned(result: BarcodeScanningResult) {
     if (found || scanningRef.current) return;
     const match = result.data.match(/^chitieunha:\/\/friend\/(.+)$/);
-    const userId = match?.[1];
-    if (!userId) {
+    const code = match?.[1];
+    if (!code) {
       setNotFound(true);
       return;
     }
 
     scanningRef.current = true;
     try {
-      const user = await friendRepo.getUserPreview(userId);
-      if (user) {
-        setFound(user);
+      const preview = await friendRepo.getInvitePreview(code);
+      if (preview) {
+        setFound({ code, user: preview.inviter });
         setNotFound(false);
       } else {
         setNotFound(true);
@@ -43,7 +43,7 @@ export default function FriendScanScreen() {
 
   async function handleAddFriend() {
     if (!found) return;
-    await addFriend.mutateAsync(found.id);
+    await redeemCode.mutateAsync(found.code);
     router.back();
   }
 
@@ -90,10 +90,10 @@ export default function FriendScanScreen() {
             <View className="gap-3.5 bg-paper p-4">
               <Text className="font-mono-bold text-[11px] tracking-[1px] text-green">✓ ĐÃ QUÉT ĐƯỢC</Text>
               <View className="flex-row items-center gap-3">
-                <Avatar name={found.displayName} avatarUrl={found.avatarUrl} size={52} />
+                <Avatar name={found.user.displayName} avatarUrl={found.user.avatarUrl} size={52} />
                 <View className="flex-1">
-                  <Text className="font-display-extrabold text-[17px] text-ink">{found.displayName}</Text>
-                  <Text className="font-mono text-[12px] text-muted">@{found.username}</Text>
+                  <Text className="font-display-extrabold text-[17px] text-ink">{found.user.displayName}</Text>
+                  <Text className="font-mono text-[12px] text-muted">@{found.user.username}</Text>
                 </View>
               </View>
               <View className="flex-row gap-2">

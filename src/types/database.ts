@@ -158,6 +158,8 @@ export type PublicProfileRow = {
   avatar_url: string | null;
 };
 
+export type InvitePreviewRow = PublicProfileRow & { expires_at: string };
+
 export type FinancialCycleRow = {
   id: string;
   user_id: string;
@@ -447,16 +449,20 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: PublicProfileRow[];
       };
+      get_invite_preview: {
+        Args: { p_code: string };
+        Returns: InvitePreviewRow[];
+      };
       respond_to_friend_request: {
         Args: { p_request_id: string; p_accept: boolean };
         Returns: undefined;
       };
-      add_friend_direct: {
-        Args: { p_other_user_id: string };
-        Returns: undefined;
-      };
       redeem_invite_link: {
         Args: { p_code: string };
+        Returns: string;
+      };
+      get_or_create_my_qr_code: {
+        Args: Record<string, never>;
         Returns: string;
       };
       get_or_create_my_current_cycle: {

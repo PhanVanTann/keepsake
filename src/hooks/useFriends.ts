@@ -28,10 +28,14 @@ export function useSendFriendRequest() {
   });
 }
 
-export function useAddFriendDirect() {
+export function useMyQrCode() {
+  return useQuery({ queryKey: ['myQrCode'], queryFn: friendRepo.getMyQrCode, staleTime: 5 * 60_000 });
+}
+
+export function useRedeemInviteCode() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) => friendRepo.addFriendDirect(userId),
+    mutationFn: (code: string) => friendRepo.redeemInviteCode(code),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
     },
