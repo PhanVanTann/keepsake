@@ -7,8 +7,7 @@ import { useEffect, useState } from 'react';
 import { Keyboard, Pressable, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { friendRepo } from '@/data';
-import { useAuth, useCancelAccountDeletion, useProfile } from '@/hooks';
+import { useAuth, useCancelAccountDeletion, useProfile, useRedeemInviteCode } from '@/hooks';
 import { usePendingInviteStore } from '@/store/pendingInviteStore';
 import { useAppFonts } from '@/theme/fonts';
 
@@ -25,6 +24,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   const clearPendingInvite = usePendingInviteStore((s) => s.clear);
   const profile = useProfile(!!session);
   const cancelAccountDeletion = useCancelAccountDeletion();
+  const redeemInvite = useRedeemInviteCode();
 
   useEffect(() => {
     if (isLoading) return;
@@ -39,9 +39,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     if (!session || !pendingInviteCode) return;
     const code = pendingInviteCode;
     clearPendingInvite();
-    friendRepo.redeemInviteCode(code).catch(() => {
-      // Mã hết hạn/đã dùng — bỏ qua lặng lẽ, không chặn luồng đăng nhập.
-    });
+    // Mã hết hạn/đã dùng thì bỏ qua lặng lẽ, không chặn luồng đăng nhập. Đi qua hook để danh sách
+    // bạn bè tự cập nhật khi kết bạn thành công (onSuccess của useRedeemInviteCode).
+    redeemInvite.mutate(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, pendingInviteCode, clearPendingInvite]);
 
   // "Đăng nhập lại trước hạn là khôi phục" (CLAUDE.md) — có session nghĩa là vừa đăng nhập lại.

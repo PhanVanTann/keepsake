@@ -1,21 +1,16 @@
 import dayjs from 'dayjs';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, ZigzagEdge } from '@/components/receipt';
-import { friendRepo } from '@/data';
+import { useInvitePreview } from '@/hooks';
 import { usePendingInviteStore } from '@/store/pendingInviteStore';
 
 export default function InviteOpenScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const setPendingInvite = usePendingInviteStore((s) => s.setCode);
-  const preview = useQuery({
-    queryKey: ['invitePreview', code],
-    queryFn: async () => (await friendRepo.getInvitePreview(code)) ?? null,
-    enabled: !!code,
-  });
+  const preview = useInvitePreview(code);
 
   function continueWith(path: '/auth/login' | '/auth/phone') {
     if (code) setPendingInvite(code);

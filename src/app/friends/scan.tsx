@@ -1,49 +1,45 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, ZigzagEdge } from '@/components/receipt';
-import { friendRepo } from '@/data';
-import { useRedeemInviteCode } from '@/hooks';
+import { useInvitePreview, useRedeemInviteCode } from '@/hooks';
 import { colors } from '@/theme/tokens';
-import type { User } from '@/types';
 
 export default function FriendScanScreen() {
   const [permission, requestPermission] = useCameraPermissions();
-  const [found, setFound] = useState<{ code: string; user: User } | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  // Chỉ giữ mã vừa quét trong state, việc tải thông tin người mời để hook lo — React Query tự chống
+  // gọi trùng nên bỏ được cờ `scanningRef` thủ công trước đây.
+  const [scannedCode, setScannedCode] = useState<string | null>(null);
+  const [invalidQr, setInvalidQr] = useState(false);
+  const preview = useInvitePreview(scannedCode ?? undefined);
   const redeemCode = useRedeemInviteCode();
-  const scanningRef = useRef(false);
 
-  async function handleScanned(result: BarcodeScanningResult) {
-    if (found || scanningRef.current) return;
-    const match = result.data.match(/^chitieunha:\/\/friend\/(.+)$/);
-    const code = match?.[1];
+  const inviter = preview.data?.inviter;
+  const scanFailed = invalidQr || (!!scannedCode && !preview.isLoading && !preview.data);
+
+  function handleScanned(result: BarcodeScanningResult) {
+    if (scannedCode) return;
+    const code = result.data.match(/^chitieunha:\/\/friend\/(.+)$/)?.[1];
     if (!code) {
-      setNotFound(true);
+      setInvalidQr(true);
       return;
     }
+    setInvalidQr(false);
+    setScannedCode(code);
+  }
 
-    scanningRef.current = true;
-    try {
-      const preview = await friendRepo.getInvitePreview(code);
-      if (preview) {
-        setFound({ code, user: preview.inviter });
-        setNotFound(false);
-      } else {
-        setNotFound(true);
-      }
-    } finally {
-      scanningRef.current = false;
-    }
+  function resetScan() {
+    setScannedCode(null);
+    setInvalidQr(false);
   }
 
   async function handleAddFriend() {
-    if (!found) return;
-    await redeemCode.mutateAsync(found.code);
+    if (!scannedCode) return;
+    await redeemCode.mutateAsync(scannedCode);
     router.back();
   }
 
@@ -69,7 +65,7 @@ export default function FriendScanScreen() {
             <CameraView
               style={{ flex: 1, borderRadius: 4, overflow: 'hidden' }}
               barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={found ? undefined : handleScanned}
+              onBarcodeScanned={scannedCode ? undefined : handleScanned}
             />
           ) : (
             <Pressable onPress={requestPermission} className="flex-1 items-center justify-center gap-3 rounded-frame bg-[#2A2D33]">
@@ -81,27 +77,24 @@ export default function FriendScanScreen() {
           )}
         </View>
         <Text className="mt-6 text-center text-[15px] text-[#E1E4E8]">Đưa mã QR của bạn bè vào khung</Text>
-        {notFound && !found && (
+        {scanFailed && (
           <Text className="mt-2 text-center text-[13px] text-red">Không nhận ra mã này, thử lại nhé</Text>
         )}
 
-        {found && (
+        {inviter && (
           <View className="absolute bottom-10 left-4 right-4">
             <View className="gap-3.5 bg-paper p-4">
               <Text className="font-mono-bold text-[11px] tracking-[1px] text-green">✓ ĐÃ QUÉT ĐƯỢC</Text>
               <View className="flex-row items-center gap-3">
-                <Avatar name={found.user.displayName} avatarUrl={found.user.avatarUrl} size={52} />
+                <Avatar name={inviter.displayName} avatarUrl={inviter.avatarUrl} size={52} />
                 <View className="flex-1">
-                  <Text className="font-display-extrabold text-[17px] text-ink">{found.user.displayName}</Text>
-                  <Text className="font-mono text-[12px] text-muted">@{found.user.username}</Text>
+                  <Text className="font-display-extrabold text-[17px] text-ink">{inviter.displayName}</Text>
+                  <Text className="font-mono text-[12px] text-muted">@{inviter.username}</Text>
                 </View>
               </View>
               <View className="flex-row gap-2">
                 <Pressable
-                  onPress={() => {
-                    setFound(null);
-                    setNotFound(false);
-                  }}
+                  onPress={resetScan}
                   className="h-12 flex-1 items-center justify-center rounded-input border-[1.5px] border-ink">
                   <Text className="font-display-bold text-[14px] text-ink">Quét lại</Text>
                 </Pressable>

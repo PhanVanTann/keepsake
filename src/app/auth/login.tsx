@@ -1,44 +1,21 @@
-import { makeRedirectUri } from 'expo-auth-session';
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { Phone } from 'lucide-react-native';
-import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { supabase } from '@/lib/supabase';
+import { useSignInWithGoogle } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
 export default function LoginScreen() {
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const signIn = useSignInWithGoogle();
+  const isSigningIn = signIn.isPending;
 
   async function signInWithGoogle() {
-    setIsSigningIn(true);
     try {
-      const redirectTo = makeRedirectUri({ scheme: 'chitieunha', path: '/' });
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo, skipBrowserRedirect: true },
-      });
-      if (error) throw error;
-      if (!data?.url) throw new Error('Không lấy được đường dẫn đăng nhập từ Supabase.');
-
-      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-      if (result.type !== 'success' || !result.url) return;
-
-      const { queryParams } = Linking.parse(result.url);
-      const code = queryParams?.code;
-      if (typeof code !== 'string') throw new Error('Thiếu mã xác thực trong đường dẫn trả về.');
-
-      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-      if (exchangeError) throw exchangeError;
-
-      router.replace('/');
+      const signedIn = await signIn.mutateAsync();
+      if (signedIn) router.replace('/');
     } catch (e) {
       Alert.alert('Đăng nhập thất bại', e instanceof Error ? e.message : 'Có lỗi xảy ra, thử lại nhé.');
-    } finally {
-      setIsSigningIn(false);
     }
   }
 

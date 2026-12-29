@@ -32,6 +32,27 @@ export function useMyQrCode() {
   return useQuery({ queryKey: ['myQrCode'], queryFn: friendRepo.getMyQrCode, staleTime: 5 * 60_000 });
 }
 
+/** Xem trước người mời từ 1 mã mời — dùng chung cho màn /invite/[code] và màn quét QR. */
+export function useInvitePreview(code?: string) {
+  return useQuery({
+    queryKey: ['invitePreview', code],
+    queryFn: async () => (await friendRepo.getInvitePreview(code as string)) ?? null,
+    enabled: !!code,
+  });
+}
+
+/**
+ * Tìm bạn theo SĐT/email — khớp đúng đủ, nên chỉ bắn request khi đã gõ đủ dài (SĐT/email ngắn nhất
+ * cũng ~6 ký tự), tránh gọi server mỗi lần gõ 1 chữ.
+ */
+export function useSearchByContact(query: string) {
+  return useQuery({
+    queryKey: ['friendSearch', query],
+    queryFn: async () => (await friendRepo.searchByContact(query)) ?? null,
+    enabled: query.trim().length >= 6,
+  });
+}
+
 export function useRedeemInviteCode() {
   const queryClient = useQueryClient();
   return useMutation({

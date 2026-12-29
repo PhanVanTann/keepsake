@@ -1,24 +1,35 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
-import { supabase } from '@/lib/supabase';
+import { authRepo } from '@/data';
 
 export function useAuth() {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    authRepo.getSession().then((current) => {
+      setSession(current);
       setIsLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-
-    return () => listener.subscription.unsubscribe();
+    return authRepo.onAuthStateChange(setSession);
   }, []);
 
   return { session, isLoading };
+}
+
+export function useSignInWithGoogle() {
+  return useMutation({ mutationFn: () => authRepo.signInWithGoogle() });
+}
+
+export function useSignOut() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => authRepo.signOut(),
+    // Dọn sạch cache của người vừa đăng xuất, không thì người đăng nhập kế tiếp trên cùng máy có
+    // thể thấy thoáng qua dữ liệu của người trước.
+    onSuccess: () => queryClient.clear(),
+  });
 }

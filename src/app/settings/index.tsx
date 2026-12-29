@@ -13,10 +13,10 @@ import {
   useKeyboardVisible,
   useProfile,
   useRecurringTransactions,
+  useSignOut,
   useUpdateProfile,
 } from '@/hooks';
 import { cn } from '@/lib/cn';
-import { supabase } from '@/lib/supabase';
 import { formatVnd, sumAmounts } from '@/lib/money';
 import { PRIVACY_LABEL } from '@/lib/privacy';
 import { colors } from '@/theme/tokens';
@@ -35,6 +35,7 @@ const NEXT_DEFAULT_PRIVACY: Record<PostPrivacy, PostPrivacy> = {
 export default function SettingsScreen() {
   const profile = useProfile();
   const updateProfile = useUpdateProfile();
+  const signOut = useSignOut();
   const cycle = useCurrentCycle();
   const incomes = useIncomes(cycle.data?.id);
   const recurring = useRecurringTransactions();
@@ -187,7 +188,7 @@ export default function SettingsScreen() {
               onPress={() =>
                 Alert.alert('Đăng xuất?', 'Bạn sẽ cần đăng nhập lại để dùng app.', [
                   { text: 'Huỷ', style: 'cancel' },
-                  { text: 'Đăng xuất', style: 'destructive', onPress: () => supabase.auth.signOut() },
+                  { text: 'Đăng xuất', style: 'destructive', onPress: () => signOut.mutate() },
                 ])
               }
               className="h-[46px] flex-row items-center border-b border-dashed border-line px-3.5">

@@ -1,3 +1,4 @@
+export { authRepo } from './authRepo';
 export { expenseRepo } from './expenseRepo';
 export { friendRepo } from './friendRepo';
 export { incomeRepo } from './incomeRepo';

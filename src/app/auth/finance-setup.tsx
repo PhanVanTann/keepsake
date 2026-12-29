@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { expenseRepo, incomeRepo } from '@/data';
-import { useUpdateProfile } from '@/hooks';
+import { useAddIncome, useCurrentCycle, useUpdateProfile } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { groupThousands } from '@/lib/money';
 import { colors } from '@/theme/tokens';
@@ -17,6 +16,10 @@ const MODES: Array<{ key: MoneyMode; icon: string; title: string; sub: string }>
 
 export default function FinanceSetupScreen() {
   const updateProfile = useUpdateProfile();
+  // Đi qua hook thay vì gọi thẳng repo: useAddIncome tự báo các query liên quan là cũ, trước đây
+  // gọi thẳng incomeRepo nên màn Chi tiêu vẫn hiện số 0 sau khi vừa thiết lập xong số dư ban đầu.
+  const cycle = useCurrentCycle();
+  const addIncome = useAddIncome();
   const [mode, setMode] = useState<MoneyMode>('TOP_UP');
   const [amountText, setAmountText] = useState('');
   const amount = parseInt(amountText || '0', 10);
@@ -24,19 +27,19 @@ export default function FinanceSetupScreen() {
   async function finish() {
     await updateProfile.mutateAsync({ moneyMode: mode, onboardingCompletedAt: new Date().toISOString() });
     if (amount > 0) {
-      try {
-        const cycle = await expenseRepo.getCurrentCycle();
-        if (cycle) {
-          await incomeRepo.addIncome({
-            cycleId: cycle.id,
+      const cycleId = cycle.data?.id ?? (await cycle.refetch()).data?.id;
+      if (cycleId) {
+        try {
+          await addIncome.mutateAsync({
+            cycleId,
             name: mode === 'PAYDAY' ? 'Lương' : 'Số dư ban đầu',
             amount,
             source: mode === 'PAYDAY' ? 'PART_TIME' : 'OTHER',
             opensNewCycle: false,
           });
+        } catch {
+          // Không chặn vào app nếu ghi tiền vào lỗi — ghi tay sau ở "Tiền vào" cũng được.
         }
-      } catch {
-        // Không chặn vào app nếu ghi tiền vào lỗi — ghi tay sau ở "Tiền vào" cũng được.
       }
     }
     router.replace('/');

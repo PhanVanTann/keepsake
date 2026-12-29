@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ChevronLeft, Plus, Search } from 'lucide-react-native';
 import { useState } from 'react';
@@ -6,8 +5,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/receipt';
-import { friendRepo } from '@/data';
-import { useSendFriendRequest } from '@/hooks';
+import { useSearchByContact, useSendFriendRequest } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
 export default function FriendSearchScreen() {
@@ -15,11 +13,7 @@ export default function FriendSearchScreen() {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const sendRequest = useSendFriendRequest();
 
-  const result = useQuery({
-    queryKey: ['friendSearch', query],
-    queryFn: async () => (await friendRepo.searchByContact(query)) ?? null,
-    enabled: query.trim().length >= 6,
-  });
+  const result = useSearchByContact(query);
 
   async function handleAdd(userId: string) {
     await sendRequest.mutateAsync(userId);
