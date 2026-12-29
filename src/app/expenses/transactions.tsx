@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { ArrowUp, ChevronLeft, Repeat } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LoadCount } from '@/components/loading';
@@ -69,7 +69,10 @@ export default function TransactionsScreen() {
     return [...expenseRows, ...incomeRows].sort((a, b) => (a.date < b.date ? 1 : -1));
   }, [transactions.data, incomes.data]);
 
-  const filteredRows = filter === 'all' ? rows : rows.filter((r) => r.kind === filter);
+  const filteredRows = useMemo(
+    () => (filter === 'all' ? rows : rows.filter((r) => r.kind === filter)),
+    [rows, filter]
+  );
 
   const isLoading = cycle.isLoading || transactions.isLoading || incomes.isLoading;
   const showLoading = useDelayedLoading(isLoading);
@@ -85,7 +88,8 @@ export default function TransactionsScreen() {
       .sort((a, b) => (a[0] < b[0] ? 1 : -1))
       .map(([date, dayRows]) => ({
         date,
-        rows: [...dayRows].sort((a, b) => (a.date < b.date ? -1 : 1)),
+        title: date,
+        data: [...dayRows].sort((a, b) => (a.date < b.date ? -1 : 1)),
         net: sumAmounts(dayRows.map((r) => r.amount)),
       }));
   }, [filteredRows]);
@@ -137,59 +141,57 @@ export default function TransactionsScreen() {
           </View>
         </View>
 
-        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-          {groups.map((group) => (
-            <View key={group.date}>
-              <View className="mx-4 mb-1.5 mt-4 flex-row justify-between">
-                <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">
-                  {dayjs(group.date).isSame(dayjs(), 'day')
-                    ? `HÔM NAY · ${dayjs(group.date).format('DD.MM')}`
-                    : dayjs(group.date).format('DD.MM')}
-                </Text>
-                <Text className={cn('font-mono-bold text-[11px]', group.net >= 0 ? 'text-green' : 'text-ink')}>
-                  {group.net >= 0 ? '+' : ''}
-                  {formatVnd(group.net)}
-                </Text>
-              </View>
-              <View className="mx-4 bg-paper">
-                {group.rows.map((row, i) => {
-                  const Icon = row.kind === 'income' ? ArrowUp : row.kind === 'recurring' ? Repeat : categoryIcons[row.icon];
-                  return (
-                    <Pressable
-                      key={row.id}
-                      onPress={() => row.kind !== 'income' && router.push(`/expenses/transactions/${row.id}`)}
-                      className={cn(
-                        'flex-row items-center gap-3 px-3 py-2.5',
-                        i < group.rows.length - 1 && 'border-b border-dashed border-line'
-                      )}>
-                      <View
-                        className="h-11 w-11 items-center justify-center rounded-receipt"
-                        style={{ backgroundColor: row.kind === 'income' ? colors.greenBg : colors.chip }}>
-                        {Icon && <Icon size={18} color={row.kind === 'income' ? colors.green : colors.muted} />}
-                      </View>
-                      <View className="flex-1">
-                        <Text className="font-display-bold text-[14px] text-ink">{row.title}</Text>
-                        <Text className="text-[12px] text-muted">{row.subtitle}</Text>
-                      </View>
-                      <Text
-                        className={cn(
-                          'font-mono-extrabold text-[14px]',
-                          row.amount >= 0 ? 'text-green' : 'text-ink'
-                        )}>
-                        {row.amount >= 0 ? '+' : ''}
-                        {formatVnd(row.amount)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+        <SectionList
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 24 }}
+          showsVerticalScrollIndicator={false}
+          sections={groups}
+          keyExtractor={(row) => row.id}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={({ section }) => (
+            <View className="mx-4 mb-1.5 mt-4 flex-row justify-between bg-bg">
+              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">
+                {dayjs(section.date).isSame(dayjs(), 'day')
+                  ? `HÔM NAY · ${dayjs(section.date).format('DD.MM')}`
+                  : dayjs(section.date).format('DD.MM')}
+              </Text>
+              <Text className={cn('font-mono-bold text-[11px]', section.net >= 0 ? 'text-green' : 'text-ink')}>
+                {section.net >= 0 ? '+' : ''}
+                {formatVnd(section.net)}
+              </Text>
             </View>
-          ))}
-
-          {groups.length === 0 && (
-            <Text className="mt-10 text-center text-[13px] text-muted">Chưa có giao dịch nào</Text>
           )}
-        </ScrollView>
+          renderItem={({ item: row, index, section }) => {
+            const Icon = row.kind === 'income' ? ArrowUp : row.kind === 'recurring' ? Repeat : categoryIcons[row.icon];
+            return (
+              <View className="mx-4 bg-paper">
+                <Pressable
+                  onPress={() => row.kind !== 'income' && router.push(`/expenses/transactions/${row.id}`)}
+                  className={cn(
+                    'flex-row items-center gap-3 px-3 py-2.5',
+                    index < section.data.length - 1 && 'border-b border-dashed border-line'
+                  )}>
+                  <View
+                    className="h-11 w-11 items-center justify-center rounded-receipt"
+                    style={{ backgroundColor: row.kind === 'income' ? colors.greenBg : colors.chip }}>
+                    {Icon && <Icon size={18} color={row.kind === 'income' ? colors.green : colors.muted} />}
+                  </View>
+                  <View className="flex-1">
+                    <Text className="font-display-bold text-[14px] text-ink">{row.title}</Text>
+                    <Text className="text-[12px] text-muted">{row.subtitle}</Text>
+                  </View>
+                  <Text className={cn('font-mono-extrabold text-[14px]', row.amount >= 0 ? 'text-green' : 'text-ink')}>
+                    {row.amount >= 0 ? '+' : ''}
+                    {formatVnd(row.amount)}
+                  </Text>
+                </Pressable>
+              </View>
+            );
+          }}
+          ListEmptyComponent={
+            <Text className="mt-10 text-center text-[13px] text-muted">Chưa có giao dịch nào</Text>
+          }
+        />
       </SafeAreaView>
     </View>
   );

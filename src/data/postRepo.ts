@@ -177,6 +177,25 @@ export const postRepo = {
     return mapPosts(data, myUserId);
   },
 
+  /**
+   * Bài của đúng 1 người bạn — trước đây màn hồ sơ bạn bè lọc client-side từ feed (giới hạn 60
+   * bài CHUNG của mọi bạn bè), nên bạn nào đăng nhiều là bài cũ của họ bị đẩy khỏi 60 bài đó, biến
+   * mất khỏi hồ sơ dù bài vẫn còn. Lọc thẳng theo user_id ở server để không bị giới hạn chéo vậy.
+   */
+  async getPostsByFriend(friendId: string): Promise<Post[]> {
+    const myUserId = await requireUserId();
+    const { data, error } = await supabase
+      .from('posts')
+      .select(POST_SELECT)
+      .eq('user_id', friendId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(60)
+      .overrideTypes<PostQueryRow[], { merge: false }>();
+    if (error) throw error;
+    return mapPosts(data, myUserId);
+  },
+
   async getMyPosts(): Promise<Post[]> {
     const myUserId = await requireUserId();
     const { data, error } = await supabase

@@ -31,4 +31,13 @@ export const notificationRepo = {
       .eq('id', notificationId);
     if (error) throw error;
   },
+
+  /** 1 lệnh duy nhất cho mọi thông báo chưa đọc, thay vì lặp markRead từng cái (RLS vẫn chỉ áp dụng cho đúng user). */
+  async markAllRead(): Promise<void> {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ read_at: new Date().toISOString() })
+      .is('read_at', null);
+    if (error) throw error;
+  },
 };

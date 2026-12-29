@@ -6,19 +6,19 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/receipt';
-import { useBlockUser, useFeed, useFriends, useOpenConversationWithFriend } from '@/hooks';
+import { useBlockUser, useFriendPosts, useFriends, useOpenConversationWithFriend } from '@/hooks';
 import { formatVnd } from '@/lib/money';
 import { colors } from '@/theme/tokens';
 
 export default function FriendProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const friends = useFriends();
-  const feed = useFeed();
+  const friendPosts = useFriendPosts(id);
   const openConversation = useOpenConversationWithFriend();
   const blockUser = useBlockUser();
 
   const friend = friends.data?.find((f) => f.id === id);
-  const posts = (feed.data ?? []).filter((p) => p.author.id === id);
+  const posts = friendPosts.data ?? [];
 
   async function handleMessage() {
     const conversation = await openConversation.mutateAsync(id);
@@ -102,7 +102,7 @@ export default function FriendProfileScreen() {
           <View className="mx-4 flex-row flex-wrap gap-1.5">
             {posts.map((p) => (
               <Pressable key={p.id} style={{ width: '32%', aspectRatio: 1 }} className="overflow-hidden rounded-receipt bg-ink">
-                <Image source={{ uri: p.imageUrl }} style={{ flex: 1 }} contentFit="cover" />
+                <Image source={{ uri: p.imageThumbnailUrl ?? p.imageUrl }} style={{ flex: 1 }} contentFit="cover" />
                 {p.amount > 0 && (
                   <View className="absolute bottom-1.5 left-1.5 rounded-md bg-paper px-1.5 py-0.5">
                     <Text className="font-mono-extrabold text-[11px] text-ink">{formatVnd(p.amount)}</Text>

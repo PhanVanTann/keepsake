@@ -14,7 +14,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useDelayedLoading, useMarkNotificationRead, useNotifications } from '@/hooks';
+import { useDelayedLoading, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
 import type { AppNotification, NotificationKind } from '@/types';
@@ -35,6 +35,7 @@ const META: Record<NotificationKind, { icon: LucideIcon; bg: string; fg: string;
 export default function NotificationsScreen() {
   const notifications = useNotifications();
   const markRead = useMarkNotificationRead();
+  const markAllRead = useMarkAllNotificationsRead();
 
   const groups = useMemo(() => {
     const today: AppNotification[] = [];
@@ -48,9 +49,7 @@ export default function NotificationsScreen() {
   const showLoading = useDelayedLoading(notifications.isLoading);
 
   function handleMarkAllRead() {
-    for (const n of notifications.data ?? []) {
-      if (!n.readAt) markRead.mutate(n.id);
-    }
+    markAllRead.mutate();
   }
 
   return (

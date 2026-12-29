@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { expenseRepo } from '@/data';
 
+// Danh mục gần như tĩnh (tạo mới đã tự invalidate ở useCreateCategory) — khỏi cần refetch lại
+// mỗi khi quay lại màn trong vòng vài phút.
 export function useCategories() {
-  return useQuery({ queryKey: ['categories'], queryFn: expenseRepo.getCategories });
+  return useQuery({ queryKey: ['categories'], queryFn: expenseRepo.getCategories, staleTime: 5 * 60_000 });
 }
 
 export function useCreateCategory() {
@@ -51,8 +53,13 @@ export function useTransaction(id: string) {
   });
 }
 
+// Cùng lý do với useCategories — thay đổi (tạo mới) đã tự invalidate riêng.
 export function useRecurringTransactions() {
-  return useQuery({ queryKey: ['recurringTransactions'], queryFn: expenseRepo.getRecurringTransactions });
+  return useQuery({
+    queryKey: ['recurringTransactions'],
+    queryFn: expenseRepo.getRecurringTransactions,
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useCreateRecurringTransaction() {

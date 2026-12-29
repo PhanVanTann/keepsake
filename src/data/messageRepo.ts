@@ -5,6 +5,7 @@ import type { MessageInsert, MessageRow, MyConversationRow } from '@/types/datab
 
 const BUCKET = 'post-images';
 const SIGNED_URL_TTL_SECONDS = 3600;
+const PAGE_SIZE = 50;
 
 async function requireUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -27,11 +28,16 @@ function mapConversation(row: MyConversationRow): Conversation {
   };
 }
 
-type ReferencedPostEmbed = { image_url: string; amount: number; content: string | null } | null;
+type ReferencedPostEmbed = {
+  image_url: string;
+  image_thumbnail_url: string | null;
+  amount: number;
+  content: string | null;
+} | null;
 type MessageQueryRow = MessageRow & { referenced_post: ReferencedPostEmbed };
 
 const MESSAGE_SELECT =
-  'id, conversation_id, sender_id, message_type, content, referenced_post_id, sent_at, delivered_at, seen_at, deleted_at, referenced_post:posts(image_url, amount, content)';
+  'id, conversation_id, sender_id, message_type, content, referenced_post_id, sent_at, delivered_at, seen_at, deleted_at, referenced_post:posts(image_url, image_thumbnail_url, amount, content)';
 
 function mapMessage(row: MessageQueryRow, imageUrlByPath: Map<string, string>): Message {
   let referencedPost: Message['referencedPost'];
@@ -39,6 +45,9 @@ function mapMessage(row: MessageQueryRow, imageUrlByPath: Map<string, string>): 
     referencedPost = row.referenced_post
       ? {
           imageUrl: imageUrlByPath.get(row.referenced_post.image_url) ?? row.referenced_post.image_url,
+          imageThumbnailUrl: row.referenced_post.image_thumbnail_url
+            ? imageUrlByPath.get(row.referenced_post.image_thumbnail_url)
+            : undefined,
           amount: row.referenced_post.amount,
           content: row.referenced_post.content ?? undefined,
         }
@@ -57,9 +66,11 @@ function mapMessage(row: MessageQueryRow, imageUrlByPath: Map<string, string>): 
   };
 }
 
-/** 1 request cho cả loạt ảnh đính kèm, thay vì 1 request riêng mỗi tin nhắn. */
+/** 1 request cho cả loạt ảnh đính kèm (gốc + thumbnail), thay vì 1 request riêng mỗi tin nhắn. */
 async function mapMessages(rows: MessageQueryRow[]): Promise<Message[]> {
-  const paths = rows.flatMap((r) => (r.referenced_post ? [r.referenced_post.image_url] : []));
+  const paths = rows.flatMap((r) =>
+    r.referenced_post ? [r.referenced_post.image_url, ...(r.referenced_post.image_thumbnail_url ? [r.referenced_post.image_thumbnail_url] : [])] : []
+  );
   const imageUrlByPath = await resolveSignedUrls(BUCKET, paths, SIGNED_URL_TTL_SECONDS);
   return rows.map((row) => mapMessage(row, imageUrlByPath));
 }
@@ -103,26 +114,48 @@ export const messageRepo = {
     };
   },
 
-  /** Tải tin nhắn + đánh dấu đã đọc tới lúc này (không chặn kết quả trả về nếu bước đánh dấu lỗi). */
-  async getMessages(conversationId: string): Promise<Message[]> {
+  /**
+   * Tải tối đa `PAGE_SIZE` tin nhắn gần nhất (hoặc cũ hơn mốc `before`, dùng để tải thêm tin cũ) —
+   * trước đây tải hết toàn bộ lịch sử 1 lần, hội thoại càng dài càng chậm mở. Chỉ đánh dấu đã đọc
+   * ở lần tải đầu (không có `before`) — tải thêm tin cũ không tính là "vừa xem tin mới nhất".
+   */
+  async getMessages(conversationId: string, before?: string): Promise<Message[]> {
     const myUserId = await requireUserId();
 
-    const { data, error } = await supabase
+    let query = supabase
       .from('messages')
       .select(MESSAGE_SELECT)
       .eq('conversation_id', conversationId)
       .is('deleted_at', null)
-      .order('sent_at', { ascending: true })
-      .overrideTypes<MessageQueryRow[], { merge: false }>();
+      .order('sent_at', { ascending: false })
+      .limit(PAGE_SIZE);
+    if (before) query = query.lt('sent_at', before);
+
+    const { data, error } = await query.overrideTypes<MessageQueryRow[], { merge: false }>();
     if (error) throw error;
 
-    void supabase
-      .from('conversation_members')
-      .update({ last_read_at: new Date().toISOString() })
-      .eq('conversation_id', conversationId)
-      .eq('user_id', myUserId);
+    if (!before) {
+      void supabase
+        .from('conversation_members')
+        .update({ last_read_at: new Date().toISOString() })
+        .eq('conversation_id', conversationId)
+        .eq('user_id', myUserId);
+    }
 
-    return mapMessages(data);
+    const mapped = await mapMessages(data);
+    return mapped.reverse();
+  },
+
+  /** 1 tin nhắn duy nhất (đã join đủ thông tin bài đính kèm) — dùng để thêm tin mới vào cache mà không phải tải lại cả danh sách. */
+  async getMessageById(messageId: string): Promise<Message> {
+    const { data, error } = await supabase
+      .from('messages')
+      .select(MESSAGE_SELECT)
+      .eq('id', messageId)
+      .single()
+      .overrideTypes<MessageQueryRow, { merge: false }>();
+    if (error) throw error;
+    return (await mapMessages([data]))[0];
   },
 
   async sendMessage(input: SendMessageInput): Promise<Message> {

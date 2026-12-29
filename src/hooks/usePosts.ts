@@ -3,12 +3,22 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { postRepo, type CreatePostInput } from '@/data';
 import type { Post, ReactionEmoji } from '@/types';
 
+import { useAuth } from './useAuth';
+
 export function useFeed() {
   return useQuery({ queryKey: ['feed'], queryFn: postRepo.getFeed });
 }
 
 export function useMyPosts() {
   return useQuery({ queryKey: ['myPosts'], queryFn: postRepo.getMyPosts });
+}
+
+export function useFriendPosts(friendId: string) {
+  return useQuery({
+    queryKey: ['friendPosts', friendId],
+    queryFn: () => postRepo.getPostsByFriend(friendId),
+    enabled: !!friendId,
+  });
 }
 
 export function usePost(postId: string) {
@@ -69,11 +79,48 @@ export function useMarkPostViewed() {
   });
 }
 
+type ReactMutationContext = { feed?: Post[]; myPosts?: Post[]; post?: Post } | undefined;
+
 export function useReactToPost() {
   const queryClient = useQueryClient();
+  const { session } = useAuth();
+  const myUserId = session?.user.id;
+
+  function patchPost(post: Post, postId: string, emoji: ReactionEmoji): Post {
+    if (post.id !== postId || !myUserId) return post;
+    const isUnreacting = post.myReaction === emoji;
+    const reactions = post.reactions.filter((r) => r.userId !== myUserId);
+    if (!isUnreacting) {
+      reactions.push({ userId: myUserId, userName: 'Bạn', emoji, createdAt: new Date().toISOString() });
+    }
+    return { ...post, myReaction: isUnreacting ? undefined : emoji, reactions };
+  }
+
   return useMutation({
     mutationFn: ({ postId, emoji }: { postId: string; emoji: ReactionEmoji }) =>
       postRepo.reactToPost(postId, emoji),
+    // Vá ngay trên cache lúc bấm (không chờ server) để nút phản hồi tức thì — reactToPost vẫn
+    // chạy ngầm, onSuccess thay bằng dữ liệu thật, onError hoàn lại nếu thất bại.
+    onMutate: async ({ postId, emoji }) => {
+      if (!myUserId) return undefined;
+      const previous: ReactMutationContext = {
+        feed: queryClient.getQueryData<Post[]>(['feed']),
+        myPosts: queryClient.getQueryData<Post[]>(['myPosts']),
+        post: queryClient.getQueryData<Post>(['post', postId]),
+      };
+
+      queryClient.setQueryData<Post[]>(['feed'], (old) => old?.map((p) => patchPost(p, postId, emoji)));
+      queryClient.setQueryData<Post[]>(['myPosts'], (old) => old?.map((p) => patchPost(p, postId, emoji)));
+      queryClient.setQueryData<Post>(['post', postId], (old) => (old ? patchPost(old, postId, emoji) : old));
+
+      return previous;
+    },
+    onError: (_err, variables, context) => {
+      if (!context) return;
+      queryClient.setQueryData(['feed'], context.feed);
+      queryClient.setQueryData(['myPosts'], context.myPosts);
+      queryClient.setQueryData(['post', variables.postId], context.post);
+    },
     // reactToPost đã trả về bài đã cập nhật — vá đúng 1 bài trong cache thay vì tải lại cả feed
     // (feed có thể cả chục bài, mỗi bài kèm 1 ảnh phải xin signed URL lại).
     onSuccess: (updatedPost) => {

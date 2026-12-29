@@ -7,7 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/receipt';
-import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
+import { useAuth, useConversations, useKeyboardVisible, useLoadOlderMessages, useMessages, useSendMessage } from '@/hooks';
 import { formatVnd } from '@/lib/money';
 import { colors } from '@/theme/tokens';
 import type { Message } from '@/types';
@@ -17,8 +17,10 @@ export default function ChatScreen() {
   const { session } = useAuth();
   const conversations = useConversations();
   const messages = useMessages(id);
+  const loadOlder = useLoadOlderMessages(id);
   const sendMessage = useSendMessage();
   const [text, setText] = useState('');
+  const [noMoreOlder, setNoMoreOlder] = useState(false);
   const keyboardVisible = useKeyboardVisible();
 
   const conversation = conversations.data?.find((c) => c.id === id);
@@ -65,6 +67,23 @@ export default function ChatScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 56 : 0}>
           <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingTop: 16, gap: 10 }} showsVerticalScrollIndicator={false}>
+            {!noMoreOlder && (messages.data?.length ?? 0) > 0 && (
+              <Pressable
+                onPress={() =>
+                  loadOlder.mutate(undefined, {
+                    onSuccess: (older) => {
+                      if (older.length === 0) setNoMoreOlder(true);
+                    },
+                  })
+                }
+                disabled={loadOlder.isPending}
+                className="self-center px-3 py-2">
+                <Text className="text-[12px] font-display-semibold text-muted">
+                  {loadOlder.isPending ? 'Đang tải…' : 'Tải tin nhắn cũ hơn'}
+                </Text>
+              </Pressable>
+            )}
+
             {dayLabel ? (
               <Text className="self-center font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
             ) : null}
@@ -122,7 +141,11 @@ function MessageBubble({ message, isMe, isLast }: { message: Message; isMe: bool
           {message.referencedPost ? (
             <View className="w-full flex-row items-center gap-2.5 border-l-[3px] border-red bg-paper p-2.5">
               <View className="h-14 w-14 overflow-hidden rounded-receipt bg-ink">
-                <Image source={{ uri: message.referencedPost.imageUrl }} style={{ flex: 1 }} contentFit="cover" />
+                <Image
+                  source={{ uri: message.referencedPost.imageThumbnailUrl ?? message.referencedPost.imageUrl }}
+                  style={{ flex: 1 }}
+                  contentFit="cover"
+                />
               </View>
               <View className="min-w-0 flex-1">
                 {message.referencedPost.amount > 0 && (

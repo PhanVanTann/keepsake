@@ -3,12 +3,19 @@ import { useEffect } from 'react';
 
 import { messageRepo, type SendMessageInput } from '@/data';
 import { supabase } from '@/lib/supabase';
+import type { Message } from '@/types';
 
 export function useConversations() {
   return useQuery({ queryKey: ['conversations'], queryFn: messageRepo.getConversations });
 }
 
-/** Tin nhắn + Realtime: bên kia gửi là tự cập nhật, không cần kéo lại màn. */
+function appendMessage(old: Message[] | undefined, message: Message): Message[] {
+  if (!old) return [message];
+  if (old.some((m) => m.id === message.id)) return old;
+  return [...old, message];
+}
+
+/** Tin nhắn (tối đa 1 trang gần nhất) + Realtime: bên kia gửi là tự thêm vào, không tải lại cả danh sách. */
 export function useMessages(conversationId: string) {
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -24,8 +31,13 @@ export function useMessages(conversationId: string) {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['messages', conversationId] });
+        async (payload) => {
+          try {
+            const message = await messageRepo.getMessageById((payload.new as { id: string }).id);
+            queryClient.setQueryData<Message[]>(['messages', conversationId], (old) => appendMessage(old, message));
+          } catch {
+            queryClient.invalidateQueries({ queryKey: ['messages', conversationId] });
+          }
           queryClient.invalidateQueries({ queryKey: ['conversations'] });
         }
       )
@@ -39,12 +51,29 @@ export function useMessages(conversationId: string) {
   return query;
 }
 
+/** Tải thêm tin nhắn cũ hơn (vuốt lên đầu đoạn chat) — chỉ chèn thêm, không tải lại trang đang có. */
+export function useLoadOlderMessages(conversationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const current = queryClient.getQueryData<Message[]>(['messages', conversationId]) ?? [];
+      const oldest = current[0];
+      if (!oldest) return [];
+      return messageRepo.getMessages(conversationId, oldest.sentAt);
+    },
+    onSuccess: (olderMessages) => {
+      if (olderMessages.length === 0) return;
+      queryClient.setQueryData<Message[]>(['messages', conversationId], (old) => [...olderMessages, ...(old ?? [])]);
+    },
+  });
+}
+
 export function useSendMessage() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SendMessageInput) => messageRepo.sendMessage(input),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['messages', variables.conversationId] });
+    onSuccess: (sentMessage, variables) => {
+      queryClient.setQueryData<Message[]>(['messages', variables.conversationId], (old) => appendMessage(old, sentMessage));
       queryClient.invalidateQueries({ queryKey: ['conversations'] });
     },
   });

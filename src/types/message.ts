@@ -6,6 +6,8 @@ export type MessageStatus = 'SENT' | 'DELIVERED' | 'SEEN';
 /** Chỉ cần đủ để vẽ bong bóng trả lời bài — không phải Post đầy đủ (reactions/views/author...). */
 export type ReferencedPostPreview = {
   imageUrl: string;
+  /** Bản nén nhỏ cho khung preview 56x56 — nếu chưa có (bài cũ) thì rơi về imageUrl. */
+  imageThumbnailUrl?: string;
   amount: number;
   content?: string;
 };
