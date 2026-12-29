@@ -22,6 +22,8 @@ export type Post = {
   author: User;
   postType: PostType;
   imageUrl: string;
+  /** Bản ảnh nén nhỏ cho bảng tin — nếu chưa có (bài cũ) thì rơi về imageUrl. */
+  imageThumbnailUrl?: string;
   /** 0 khi là MOMENT (không tạo khoản chi). */
   amount: number;
   content?: string;

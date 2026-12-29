@@ -123,6 +123,7 @@ export type CreatePostArgs = {
   p_show_location: boolean;
   p_privacy_type: PostPrivacyDb;
   p_selected_friend_ids: string[] | null;
+  p_image_thumbnail_path: string | null;
 };
 
 export type FriendRequestStatusDb = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED';

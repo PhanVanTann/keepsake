@@ -1,5 +1,6 @@
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system/legacy';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { resolveSignedUrls } from '@/lib/signedUrlCache';
 import { supabase } from '@/lib/supabase';
@@ -8,6 +9,9 @@ import type { ExpenseTransactionRow, PostRow, PostUpdate, ReactionEmojiDb } from
 
 const BUCKET = 'post-images';
 const SIGNED_URL_TTL_SECONDS = 3600;
+/** Bảng tin chỉ cần đủ nhìn trên màn ~390px rộng — không cần tải ảnh gốc vài MB mỗi lần vuốt. */
+const THUMBNAIL_MAX_WIDTH = 800;
+const THUMBNAIL_COMPRESS = 0.6;
 
 type AuthorRow = { user_id: string; display_name: string; username: string; avatar_url: string | null } | null;
 type CategoryEmbedRow = { id: string; name: string; icon: string; is_default: boolean; is_active: boolean } | null;
@@ -64,7 +68,7 @@ async function resolveImageUrls(paths: string[]): Promise<Map<string, string>> {
   return resolveSignedUrls(BUCKET, paths, SIGNED_URL_TTL_SECONDS);
 }
 
-function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string): Post {
+function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string, imageThumbnailUrl?: string): Post {
   const reactions: PostReaction[] = row.reactions.map((r) => ({
     userId: r.user_id,
     userName: r.user?.display_name ?? (r.user_id === myUserId ? 'Bạn' : 'Người dùng'),
@@ -82,6 +86,7 @@ function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string): Post {
     author: mapUser(row.author, row.user_id),
     postType: row.post_type,
     imageUrl,
+    imageThumbnailUrl,
     amount: row.amount,
     content: row.content ?? undefined,
     category: mapCategory(row.category),
@@ -98,17 +103,40 @@ function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string): Post {
 }
 
 async function mapPosts(rows: PostQueryRow[], myUserId: string): Promise<Post[]> {
-  const urlByPath = await resolveImageUrls(rows.map((r) => r.image_url));
-  return rows.map((row) => mapPost(row, myUserId, urlByPath.get(row.image_url) ?? row.image_url));
+  const paths = rows.flatMap((r) => (r.image_thumbnail_url ? [r.image_url, r.image_thumbnail_url] : [r.image_url]));
+  const urlByPath = await resolveImageUrls(paths);
+  return rows.map((row) =>
+    mapPost(
+      row,
+      myUserId,
+      urlByPath.get(row.image_url) ?? row.image_url,
+      row.image_thumbnail_url ? urlByPath.get(row.image_thumbnail_url) : undefined
+    )
+  );
 }
 
-/** Upload ảnh local (file:// từ expo-camera) lên Storage, trả về path lưu trong posts.image_url. */
-async function uploadPostImage(userId: string, localUri: string): Promise<string> {
+async function uploadToBucket(userId: string, localUri: string, suffix: string): Promise<string> {
   const base64 = await FileSystem.readAsStringAsync(localUri, { encoding: FileSystem.EncodingType.Base64 });
-  const path = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const path = `${userId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}${suffix}.jpg`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, decode(base64), { contentType: 'image/jpeg' });
   if (error) throw error;
   return path;
+}
+
+/**
+ * Upload ảnh local (file:// từ expo-camera) lên Storage — cả bản gốc lẫn 1 bản thu nhỏ nén sẵn
+ * cho bảng tin (xem lý do ở THUMBNAIL_MAX_WIDTH). Trả về path của cả 2 để lưu vào posts.image_url /
+ * posts.image_thumbnail_url.
+ */
+async function uploadPostImage(userId: string, localUri: string): Promise<{ path: string; thumbnailPath: string }> {
+  const thumbnail = await ImageManipulator.manipulate(localUri).resize({ width: THUMBNAIL_MAX_WIDTH }).renderAsync();
+  const thumbnailResult = await thumbnail.saveAsync({ compress: THUMBNAIL_COMPRESS, format: SaveFormat.JPEG });
+
+  const [path, thumbnailPath] = await Promise.all([
+    uploadToBucket(userId, localUri, ''),
+    uploadToBucket(userId, thumbnailResult.uri, '_thumb'),
+  ]);
+  return { path, thumbnailPath };
 }
 
 async function syncVisibility(postId: string, selectedFriendIds: string[]): Promise<void> {
@@ -184,11 +212,12 @@ export const postRepo = {
       throw new Error('Khoản chi cần chọn danh mục');
     }
 
-    const imagePath = await uploadPostImage(myUserId, input.imageUrl);
+    const { path: imagePath, thumbnailPath } = await uploadPostImage(myUserId, input.imageUrl);
 
     const { data: created, error: rpcError } = await supabase.rpc('create_post', {
       p_post_type: input.postType,
       p_image_path: imagePath,
+      p_image_thumbnail_path: thumbnailPath,
       p_amount: input.amount,
       p_content: input.content ?? null,
       p_category_id: input.categoryId ?? null,
