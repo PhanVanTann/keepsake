@@ -54,7 +54,8 @@
           "photosPermission": "Chi Tiêu Nhà cần quyền thư viện ảnh để bạn chọn ảnh đại diện."
         }
       ],
-      "./plugins/withIosSceneLifecycle"
+      "./plugins/withIosSceneLifecycle",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,
