@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/receipt';
 import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
+import { buildChatDayLabels } from '@/lib/date';
 import { thumbnailImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
 import { colors } from '@/theme/tokens';
@@ -28,13 +29,7 @@ export default function ChatScreen() {
   const rows = useMemo(() => messages.data?.pages.flat() ?? [], [messages.data]);
   const newestId = rows[0]?.id;
 
-  const dayLabel = useMemo(() => {
-    const newest = rows[0];
-    if (!newest) return '';
-    const d = dayjs(newest.sentAt);
-    const prefix = d.isSame(dayjs(), 'day') ? 'HÔM NAY' : d.format('DD.MM');
-    return `${prefix} · ${d.format('HH:mm')}`;
-  }, [rows]);
+  const dayLabelByMessageId = useMemo(() => buildChatDayLabels(rows), [rows]);
 
   function handleSend() {
     const trimmed = text.trim();
@@ -76,21 +71,21 @@ export default function ChatScreen() {
             inverted
             data={rows}
             keyExtractor={(m) => m.id}
-            contentContainerStyle={{ paddingTop: 16, gap: 10 }}
+            contentContainerStyle={{ paddingVertical: 16, gap: 10 }}
             showsVerticalScrollIndicator={false}
             onEndReached={() => {
               if (messages.hasNextPage && !messages.isFetchingNextPage) messages.fetchNextPage();
             }}
             onEndReachedThreshold={0.4}
             renderItem={({ item }) => (
-              <MessageBubble message={item} isMe={item.senderId === session?.user.id} isLast={item.id === newestId} />
+              <MessageBubble
+                message={item}
+                isMe={item.senderId === session?.user.id}
+                isLast={item.id === newestId}
+                dayLabel={dayLabelByMessageId.get(item.id)}
+              />
             )}
-            // Trong list đảo, "header" nằm ở DƯỚI cùng và "footer" ở TRÊN cùng.
-            ListHeaderComponent={
-              dayLabel ? (
-                <Text className="self-center font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
-              ) : null
-            }
+            // Trong list đảo, "footer" mới là phía TRÊN — chỗ tin cũ được tải thêm vào.
             ListFooterComponent={
               messages.isFetchingNextPage ? (
                 <View className="py-3">
@@ -136,9 +131,24 @@ export default function ChatScreen() {
   );
 }
 
-function MessageBubble({ message, isMe, isLast }: { message: Message; isMe: boolean; isLast: boolean }) {
+function MessageBubble({
+  message,
+  isMe,
+  isLast,
+  dayLabel,
+}: {
+  message: Message;
+  isMe: boolean;
+  isLast: boolean;
+  /** Có giá trị khi đây là tin đầu tiên của một ngày — vẽ nhãn phân cách phía trên bong bóng. */
+  dayLabel?: string;
+}) {
   return (
     <View className={isMe ? 'items-end gap-1.5' : 'items-start gap-1.5'}>
+      {dayLabel && (
+        <Text className="self-center pb-1 font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
+      )}
+
       {message.messageType === 'POST_REPLY' && (
         <View className={isMe ? 'items-end gap-1' : 'items-start gap-1'} style={{ maxWidth: 250 }}>
           {isMe && <Text className="text-[12px] font-display-semibold text-muted">Bạn trả lời 1 bài</Text>}
