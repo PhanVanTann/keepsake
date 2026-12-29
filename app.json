@@ -53,7 +53,8 @@
         {
           "photosPermission": "Chi Tiêu Nhà cần quyền thư viện ảnh để bạn chọn ảnh đại diện."
         }
-      ]
+      ],
+      "./plugins/withIosSceneLifecycle"
     ],
     "experiments": {
       "typedRoutes": true,
