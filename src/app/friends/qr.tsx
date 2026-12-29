@@ -3,7 +3,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton, ZigzagEdge } from '@/components/receipt';
+import { BackButton, MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { useMyQrCode, useProfile } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -28,7 +28,7 @@ export default function FriendQrScreen() {
 
         <View className="mx-10 mt-10">
           <View className="items-center gap-[18px] bg-paper px-[22px] pb-5 pt-[22px]">
-            <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">THẺ KẾT BẠN</Text>
+            <MonoLabel>THẺ KẾT BẠN</MonoLabel>
             {qrCode.data && (
               <QRCode
                 value={`chitieunha://friend/${qrCode.data}`}

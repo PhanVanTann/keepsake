@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BottomNav, type BottomNavKey } from '@/components/receipt';
+import { Avatar, BottomNav, MonoLabel, type BottomNavKey } from '@/components/receipt';
 import { Skeleton } from '@/components/loading';
 import {
   useCreateInviteLink,
@@ -201,9 +201,9 @@ export default function MeScreen() {
 
           {(requests.data ?? []).length > 0 && (
             <>
-              <Text className="mx-4 mb-1.5 mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">
+              <MonoLabel className="mx-4 mb-1.5 mt-4">
                 LỜI MỜI KẾT BẠN · {requests.data?.length}
-              </Text>
+              </MonoLabel>
               {requests.data?.map((r) => (
                 <View key={r.id} className="mx-4 flex-row items-center gap-2.5 bg-paper p-3">
                   <Avatar name={r.sender.displayName} avatarUrl={r.sender.avatarUrl} size={40} />
@@ -224,9 +224,9 @@ export default function MeScreen() {
             </>
           )}
 
-          <Text className="mx-4 mb-1.5 mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">
+          <MonoLabel className="mx-4 mb-1.5 mt-4">
             BẠN BÈ · {friends.data?.length ?? 0}
-          </Text>
+          </MonoLabel>
           <View className="mx-4 mb-6 bg-paper">
             {(friends.data ?? []).map((f, i) => (
               <Pressable
@@ -277,7 +277,7 @@ export default function MeScreen() {
             <Text className="mt-1.5 text-[12px] font-display-semibold text-muted">Đổi ảnh đại diện</Text>
           </Pressable>
 
-          <Text className="mt-3 font-mono-bold text-[11px] tracking-[1px] text-muted">TÊN HIỂN THỊ</Text>
+          <MonoLabel className="mt-3">TÊN HIỂN THỊ</MonoLabel>
           <TextInput
             value={editName}
             onChangeText={setEditName}
@@ -286,7 +286,7 @@ export default function MeScreen() {
             className="mt-1.5 h-12 rounded-input bg-chip px-3.5 font-display text-[15px] text-ink"
           />
 
-          <Text className="mt-3 font-mono-bold text-[11px] tracking-[1px] text-muted">USERNAME</Text>
+          <MonoLabel className="mt-3">USERNAME</MonoLabel>
           <View className="mt-1.5 h-12 flex-row items-center rounded-input bg-chip px-3.5">
             <Text className="font-mono text-[15px] text-muted">@</Text>
             <TextInput

@@ -8,7 +8,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BottomNav, LeaderRow, type BottomNavKey } from '@/components/receipt';
+import { Avatar, BottomNav, LeaderRow, MonoLabel, type BottomNavKey } from '@/components/receipt';
 import { ErrOffline } from '@/components/errors/ErrOffline';
 import { Skeleton } from '@/components/loading';
 import {
@@ -194,7 +194,7 @@ export default function CameraScreen() {
             <View className="mx-4 mt-4 overflow-hidden rounded-receipt bg-paper">
               <View className="flex-row items-center gap-4 px-4 py-3.5">
                 <View className="flex-1 gap-2">
-                  <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">HÔM NAY · CỦA BẠN</Text>
+                  <MonoLabel>HÔM NAY · CỦA BẠN</MonoLabel>
                   {showStatsLoading ? (
                     <>
                       <Skeleton width="80%" height={14} />

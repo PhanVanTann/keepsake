@@ -5,7 +5,7 @@ import { ChevronRight } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton, LeaderRow, ZigzagEdge } from '@/components/receipt';
+import { BackButton, LeaderRow, MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { useDeletePost, usePost, useTransaction } from '@/hooks';
 import { fullImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
@@ -58,12 +58,12 @@ export default function TransactionDetailScreen() {
           <View className="mx-4 mt-3">
             <View className="gap-3 bg-paper p-4">
               <View className="flex-row justify-between">
-                <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">
+                <MonoLabel>
                   BIÊN LAI #{t.id.slice(-4).toUpperCase()}
-                </Text>
-                <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">
+                </MonoLabel>
+                <MonoLabel>
                   {dayjs(t.transactionDate).format('DD.MM.YYYY · HH:mm')}
-                </Text>
+                </MonoLabel>
               </View>
 
               {post.data && (

@@ -101,11 +101,11 @@ export function PaydayDashboard({ cycle, transactions, savingGoal }: PaydayDashb
         </View>
         <View className="mt-1.5 flex-row justify-between">
           <Pressable onPress={() => router.push('/expenses/transactions')}>
-            <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted underline">
+            <MonoLabel uppercase={false} className="underline">
               ĐÃ CHI {formatVnd(totalExpense)}
-            </Text>
+            </MonoLabel>
           </Pressable>
-          <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">NGÂN SÁCH {formatVnd(spendable)}</Text>
+          <MonoLabel uppercase={false}>NGÂN SÁCH {formatVnd(spendable)}</MonoLabel>
         </View>
 
         <View className="my-3 border-t-2 border-dotted border-line" />

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BackButton } from '@/components/receipt';
+import { Avatar, BackButton, MonoLabel } from '@/components/receipt';
 import { useSearchByContact, useSendFriendRequest } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -41,9 +41,9 @@ export default function FriendSearchScreen() {
 
         {query.trim().length >= 6 && (
           <>
-            <Text className="mx-4 mb-2 mt-5 font-mono-bold text-[11px] tracking-[1px] text-muted">
+            <MonoLabel className="mx-4 mb-2 mt-5">
               KẾT QUẢ · {result.data ? 1 : 0}
-            </Text>
+            </MonoLabel>
             {result.data ? (
               <View className="mx-4 flex-row items-center gap-3 bg-paper p-3.5">
                 <Avatar name={result.data.displayName} avatarUrl={result.data.avatarUrl} size={52} />

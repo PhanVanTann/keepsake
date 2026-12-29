@@ -5,7 +5,7 @@ import { Check, Ellipsis, MessageCircle } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BackButton } from '@/components/receipt';
+import { Avatar, BackButton, MonoLabel } from '@/components/receipt';
 import { useBlockUser, useFriendPosts, useFriends, useOpenConversationWithFriend } from '@/hooks';
 import { thumbnailImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
@@ -95,9 +95,9 @@ export default function FriendProfileScreen() {
             </View>
           </View>
 
-          <Text className="mx-4 mb-2 mt-[18px] font-mono-bold text-[11px] tracking-[1px] text-muted">
+          <MonoLabel className="mx-4 mb-2 mt-[18px]">
             BÀI ĐÃ CHIA SẺ VỚI BẠN · {posts.length}
-          </Text>
+          </MonoLabel>
           <View className="mx-4 flex-row flex-wrap gap-1.5">
             {posts.map((p) => (
               <Pressable key={p.id} style={{ width: '32%', aspectRatio: 1 }} className="overflow-hidden rounded-receipt bg-ink">

@@ -6,7 +6,7 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Te
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/components/loading';
-import { BackButton } from '@/components/receipt';
+import { BackButton, MonoLabel } from '@/components/receipt';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
 import {
@@ -77,7 +77,7 @@ export default function RecurringScreen() {
           </View>
 
           <View className="mx-4 mb-1.5 mt-5 flex-row justify-between">
-            <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">MỖI CHU KỲ</Text>
+            <MonoLabel>MỖI CHU KỲ</MonoLabel>
             <Text className="font-mono-bold text-[11px] text-ink">{formatVnd(total)}</Text>
           </View>
           <View className="mx-4 bg-paper">

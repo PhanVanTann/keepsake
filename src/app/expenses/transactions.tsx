@@ -6,7 +6,7 @@ import { Pressable, SectionList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LoadCount } from '@/components/loading';
-import { BackButton } from '@/components/receipt';
+import { BackButton, MonoLabel } from '@/components/receipt';
 import { useCurrentCycle, useDelayedLoading, useIncomes, useTransactions } from '@/hooks';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
@@ -149,11 +149,11 @@ export default function TransactionsScreen() {
           stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => (
             <View className="mx-4 mb-1.5 mt-4 flex-row justify-between bg-bg">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">
+              <MonoLabel>
                 {dayjs(section.date).isSame(dayjs(), 'day')
                   ? `HÔM NAY · ${dayjs(section.date).format('DD.MM')}`
                   : dayjs(section.date).format('DD.MM')}
-              </Text>
+              </MonoLabel>
               <Text className={cn('font-mono-bold text-[11px]', section.net >= 0 ? 'text-green' : 'text-ink')}>
                 {section.net >= 0 ? '+' : ''}
                 {formatVnd(section.net)}

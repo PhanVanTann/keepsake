@@ -2,7 +2,7 @@ import { X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, MonoLabel } from '@/components/receipt';
 import { cn } from '@/lib/cn';
 import { formatRelativeTime } from '@/lib/date';
 import { colors } from '@/theme/tokens';
@@ -95,7 +95,7 @@ export function ActivitySheet({ visible, post, onClose }: ActivitySheetProps) {
 
         {filter === 'all' && post.views.length > 0 && (
           <View className="mb-4 mt-3.5 flex-row items-center gap-2.5">
-            <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">ĐÃ XEM</Text>
+            <MonoLabel>ĐÃ XEM</MonoLabel>
             <View className="flex-row">
               {post.views.slice(0, 4).map((v, i) => (
                 <Avatar key={v.viewerId} name={v.viewerName} size={28} bordered={i > 0} style={i > 0 && { marginLeft: -6 }} />

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ConfirmIncomeModal } from '@/components/expenses/ConfirmIncomeModal';
 import { Skeleton } from '@/components/loading';
-import { BackButton } from '@/components/receipt';
+import { BackButton, MonoLabel } from '@/components/receipt';
 import { useConfirmIncome, useCurrentCycle, useDelayedLoading, useIncomes, useTransactions } from '@/hooks';
 import { INCOME_SOURCE_META } from '@/lib/incomeSource';
 import { formatVnd, sumAmounts } from '@/lib/money';
@@ -54,9 +54,9 @@ export default function IncomeScreen() {
 
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
           <View className="mx-4 mt-3.5 bg-ink p-4">
-            <Text className="font-mono-bold text-[11px] tracking-[1px] text-[#B7BCC4]">
+            <MonoLabel className="text-[#B7BCC4]">
               {cycle.data ? `CHU KỲ NÀY · TỪ ${dayjs(cycle.data.startDate).format('DD.MM')}` : 'CHU KỲ NÀY'}
-            </Text>
+            </MonoLabel>
             {showLoading ? (
               <Skeleton width={160} height={30} style={{ marginTop: 6 }} />
             ) : (
@@ -90,7 +90,7 @@ export default function IncomeScreen() {
             )}
           </View>
 
-          <Text className="mx-4 mb-1.5 mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">ĐÃ NHẬN</Text>
+          <MonoLabel className="mx-4 mb-1.5 mt-4">ĐÃ NHẬN</MonoLabel>
           <View className="mx-4 bg-paper">
             {showLoading && (
               <View className="gap-3 p-3.5">

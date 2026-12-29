@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MonoLabel } from '@/components/receipt';
 import { colors } from '@/theme/tokens';
 
 export default function ProfileSetupScreen() {
@@ -36,7 +37,7 @@ export default function ProfileSetupScreen() {
 
           <View className="mt-7 gap-3.5">
             <View className="gap-1.5">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">TÊN HIỂN THỊ</Text>
+              <MonoLabel>TÊN HIỂN THỊ</MonoLabel>
               <TextInput
                 value={displayName}
                 onChangeText={setDisplayName}
@@ -46,7 +47,7 @@ export default function ProfileSetupScreen() {
               />
             </View>
             <View className="gap-1.5">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">TÊN NGƯỜI DÙNG</Text>
+              <MonoLabel>TÊN NGƯỜI DÙNG</MonoLabel>
               <View className="h-[54px] flex-row items-center gap-0.5 rounded-input bg-paper px-4">
                 <Text className="font-mono-extrabold text-[16px] text-muted">@</Text>
                 <TextInput

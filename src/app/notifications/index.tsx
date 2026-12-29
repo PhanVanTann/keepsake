@@ -13,7 +13,7 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/receipt';
+import { BackButton, MonoLabel } from '@/components/receipt';
 import { useDelayedLoading, useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
@@ -98,7 +98,7 @@ function Group({
 }) {
   return (
     <View>
-      <Text className="mx-4 mb-1.5 mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">{title}</Text>
+      <MonoLabel className="mx-4 mb-1.5 mt-4">{title}</MonoLabel>
       <View className="mx-4 bg-paper">
         {items.map((n, i) => {
           const meta = META[n.kind];

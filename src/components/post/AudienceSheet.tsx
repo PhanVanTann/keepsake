@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, MonoLabel } from '@/components/receipt';
 import { cn } from '@/lib/cn';
 import type { Friend, PostPrivacy } from '@/types';
 
@@ -68,7 +68,7 @@ export function AudienceSheet({ visible, friends, privacy, selectedFriendIds, on
 
         {draftPrivacy === 'SELECTED_FRIENDS' && (
           <>
-            <Text className="mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">CHỌN BẠN BÈ</Text>
+            <MonoLabel className="mt-4">CHỌN BẠN BÈ</MonoLabel>
             <ScrollView className="mt-1.5 max-h-[260px]">
               {friends.map((f, i) => {
                 const checked = draftSelected.includes(f.id);

@@ -2,7 +2,7 @@ import { RefreshCw, WifiOff } from 'lucide-react-native';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ZigzagEdge } from '@/components/receipt';
+import { MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { colors } from '@/theme/tokens';
 
 type ErrOfflineProps = {
@@ -24,7 +24,7 @@ export function ErrOffline({ visible, onContinue }: ErrOfflineProps) {
           <View className="relative mx-8 mt-14">
             <View className="gap-3 bg-paper p-[20px]">
               <View className="flex-row justify-between">
-                <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">HÀNG CHỜ GỬI</Text>
+                <MonoLabel>HÀNG CHỜ GỬI</MonoLabel>
                 <Text className="font-mono-bold text-[11px] text-muted">VÍ DỤ</Text>
               </View>
               <View className="border-t-2 border-dotted border-line" />

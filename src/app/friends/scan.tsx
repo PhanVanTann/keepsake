@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BackButton, ZigzagEdge } from '@/components/receipt';
+import { Avatar, BackButton, MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { useInvitePreview, useRedeemInviteCode } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -81,7 +81,7 @@ export default function FriendScanScreen() {
         {inviter && (
           <View className="absolute bottom-10 left-4 right-4">
             <View className="gap-3.5 bg-paper p-4">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-green">✓ ĐÃ QUÉT ĐƯỢC</Text>
+              <MonoLabel tone="green">✓ ĐÃ QUÉT ĐƯỢC</MonoLabel>
               <View className="flex-row items-center gap-3">
                 <Avatar name={inviter.displayName} avatarUrl={inviter.avatarUrl} size={52} />
                 <View className="flex-1">

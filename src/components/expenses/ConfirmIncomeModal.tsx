@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 
-import { ZigzagEdge } from '@/components/receipt';
+import { MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { groupThousands } from '@/lib/money';
 import { colors } from '@/theme/tokens';
 import type { Income } from '@/types';
@@ -34,7 +34,7 @@ export function ConfirmIncomeModal({ visible, income, walletRemaining, onReceive
             </Text>
 
             <View className="mt-4">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">SỐ TIỀN NHẬN (SỬA ĐƯỢC)</Text>
+              <MonoLabel>SỐ TIỀN NHẬN (SỬA ĐƯỢC)</MonoLabel>
               <View className="mt-1 flex-row items-baseline gap-1 border-b-2 border-green">
                 <TextInput
                   value={amountText}

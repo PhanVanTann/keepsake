@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/receipt';
+import { BackButton, MonoLabel } from '@/components/receipt';
 import { useCategories, useCategoryUsageCounts, useCreateCategory, useDelayedLoading, useKeyboardVisible } from '@/hooks';
 import { categoryIcons, CUSTOM_CATEGORY_ICONS } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
@@ -49,9 +49,9 @@ export default function CategoriesScreen() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
           {customCategories.length > 0 && (
             <>
-              <Text className="mx-4 mb-1.5 mt-5 font-mono-bold text-[11px] tracking-[1px] text-muted">
+              <MonoLabel className="mx-4 mb-1.5 mt-5">
                 CỦA BẠN · {customCategories.length}
-              </Text>
+              </MonoLabel>
               <View className="mx-4 bg-paper">
                 {customCategories.map((c, i) => {
                   const Icon = categoryIcons[c.icon] ?? categoryIcons.ellipsis;
@@ -71,7 +71,7 @@ export default function CategoriesScreen() {
             </>
           )}
 
-          <Text className="mx-4 mb-1.5 mt-5 font-mono-bold text-[11px] tracking-[1px] text-muted">MẶC ĐỊNH</Text>
+          <MonoLabel className="mx-4 mb-1.5 mt-5">MẶC ĐỊNH</MonoLabel>
           {showLoading && <Text className="mx-4 text-[13px] text-muted">Đang tải…</Text>}
           <View className="mx-4 flex-row flex-wrap gap-2">
             {!showLoading && defaultCategories.map((c) => {

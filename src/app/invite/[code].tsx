@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, ZigzagEdge } from '@/components/receipt';
+import { Avatar, MonoLabel, ZigzagEdge } from '@/components/receipt';
 import { useInvitePreview } from '@/hooks';
 import { usePendingInviteStore } from '@/store/pendingInviteStore';
 
@@ -42,7 +42,7 @@ export default function InviteOpenScreen() {
       <SafeAreaView className="flex-1" edges={['bottom']}>
         <View className="mx-8" style={{ transform: [{ rotate: '-2deg' }] }}>
           <View className="items-center gap-3.5 bg-paper p-5">
-            <Text className="self-start font-mono-bold text-[11px] tracking-[1px] text-muted">THIỆP MỜI</Text>
+            <MonoLabel className="self-start">THIỆP MỜI</MonoLabel>
             <Avatar name={inviter.displayName} avatarUrl={inviter.avatarUrl} size={84} />
             <View className="items-center">
               <Text className="font-display-extrabold text-[22px] text-ink">{inviter.displayName}</Text>

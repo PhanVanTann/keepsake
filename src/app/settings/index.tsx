@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton, Switch } from '@/components/receipt';
+import { BackButton, MonoLabel, Switch } from '@/components/receipt';
 import {
   useCategories,
   useCurrentCycle,
@@ -271,7 +271,7 @@ export default function SettingsScreen() {
 }
 
 function SectionLabel({ children }: { children: string }) {
-  return <Text className="mx-4 mb-1.5 mt-4 font-mono-bold text-[11px] tracking-[1px] text-muted">{children}</Text>;
+  return <MonoLabel className="mx-4 mb-1.5 mt-4">{children}</MonoLabel>;
 }
 
 function SectionCard({ children }: { children: ReactNode }) {

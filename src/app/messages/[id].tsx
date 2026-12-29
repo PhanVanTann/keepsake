@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar, BackButton } from '@/components/receipt';
+import { Avatar, BackButton, MonoLabel } from '@/components/receipt';
 import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
 import { buildChatDayLabels } from '@/lib/date';
 import { thumbnailImageSource } from '@/lib/imageSource';
@@ -144,7 +144,7 @@ function MessageBubble({
   return (
     <View className={isMe ? 'items-end gap-1.5' : 'items-start gap-1.5'}>
       {dayLabel && (
-        <Text className="self-center pb-1 font-mono-bold text-[11px] tracking-[1px] text-muted">{dayLabel}</Text>
+        <MonoLabel className="self-center pb-1">{dayLabel}</MonoLabel>
       )}
 
       {message.messageType === 'POST_REPLY' && (

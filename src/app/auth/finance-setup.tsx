@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MonoLabel } from '@/components/receipt';
 import { useAddIncome, useCurrentCycle, useUpdateProfile } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { groupThousands } from '@/lib/money';
@@ -82,7 +83,7 @@ export default function FinanceSetupScreen() {
         <View className="mx-4 mt-3.5 gap-3 bg-paper p-4">
           {mode === 'TOP_UP' ? (
             <>
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">BẠN ĐANG CÓ</Text>
+              <MonoLabel>BẠN ĐANG CÓ</MonoLabel>
               <View className="flex-row items-baseline gap-1 border-b-2 border-ink">
                 <TextInput
                   value={amountText ? groupThousands(amount) : ''}
@@ -97,7 +98,7 @@ export default function FinanceSetupScreen() {
             </>
           ) : (
             <>
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">LƯƠNG MỖI THÁNG</Text>
+              <MonoLabel>LƯƠNG MỖI THÁNG</MonoLabel>
               <View className="flex-row items-baseline gap-1 border-b-2 border-ink">
                 <TextInput
                   value={amountText ? groupThousands(amount) : ''}

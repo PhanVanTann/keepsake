@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MonoLabel } from '@/components/receipt';
 import { AudienceSheet } from '@/components/post/AudienceSheet';
 import { cn } from '@/lib/cn';
 import { categoryIcons } from '@/lib/categoryIcons';
@@ -92,7 +93,7 @@ export default function PostEditScreen() {
 
           <View className="mx-4 mt-3.5 gap-1 bg-paper p-4">
             <View className="flex-row items-baseline justify-between">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">SỐ TIỀN</Text>
+              <MonoLabel>SỐ TIỀN</MonoLabel>
               <Text className="font-mono-bold text-[11px] text-muted">
                 trước: <Text className="line-through">{formatVnd(post.data.amount)}</Text>
               </Text>
@@ -148,7 +149,7 @@ export default function PostEditScreen() {
             </View>
 
             <View className="mt-3">
-              <Text className="font-mono-bold text-[11px] tracking-[1px] text-muted">NỘI DUNG</Text>
+              <MonoLabel>NỘI DUNG</MonoLabel>
               <TextInput
                 value={content}
                 onChangeText={setContent}

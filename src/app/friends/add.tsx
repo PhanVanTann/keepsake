@@ -3,7 +3,7 @@ import { QrCode, ScanLine, Search, UserPlus, X } from 'lucide-react-native';
 import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Avatar } from '@/components/receipt';
+import { Avatar, MonoLabel } from '@/components/receipt';
 import { useCreateInviteLink, useFriends, useIncomingFriendRequests, useRespondToFriendRequest } from '@/hooks';
 import { colors } from '@/theme/tokens';
 
@@ -70,9 +70,9 @@ export default function FriendAddScreen() {
 
           {(requests.data ?? []).length > 0 && (
             <>
-              <Text className="mx-4 mb-1.5 mt-5 font-mono-bold text-[11px] tracking-[1px] text-muted">
+              <MonoLabel className="mx-4 mb-1.5 mt-5">
                 LỜI MỜI ĐẾN · {requests.data?.length}
-              </Text>
+              </MonoLabel>
               <View className="mx-4 bg-paper">
                 {requests.data?.map((r, i) => (
                   <View
