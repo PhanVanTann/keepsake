@@ -165,7 +165,8 @@ export default function TransactionsScreen() {
             return (
               <View className="mx-4 bg-paper">
                 <Pressable
-                  onPress={() => row.kind !== 'income' && router.push(`/expenses/transactions/${row.id}`)}
+                  onPress={() => router.push(`/expenses/transactions/${row.id}`)}
+                  disabled={row.kind === 'income'}
                   className={cn(
                     'flex-row items-center gap-3 px-3 py-2.5',
                     index < section.data.length - 1 && 'border-b border-dashed border-line'

@@ -28,6 +28,7 @@ export type UserProfileRow = {
   notification_tone: NotificationToneDb;
   last_moment_toggle: boolean;
   default_post_privacy: PostPrivacyDb;
+  default_show_location: boolean;
   cycle_start_day: number;
   next_cycle_start_day: number | null;
   deletion_requested_at: string | null;

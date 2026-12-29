@@ -23,7 +23,7 @@ type PostDraftState = {
   setPrivacy: (privacy: PostPrivacy) => void;
   setSelectedFriendIds: (ids: string[]) => void;
   /** Nạp mặc định từ hồ sơ thật — chỉ áp dụng 1 lần lúc mở app, không đè khi đang đăng bài. */
-  syncDefaultsFromProfile: (postType: PostType, privacy: PostPrivacy) => void;
+  syncDefaultsFromProfile: (postType: PostType, privacy: PostPrivacy, showLocation: boolean) => void;
   reset: () => void;
 };
 
@@ -58,9 +58,15 @@ export const usePostDraftStore = create<PostDraftState>((set, get) => ({
     set({ showLocation, locationName: showLocation ? 'Vị trí hiện tại' : undefined }),
   setPrivacy: (privacy) => set({ privacy }),
   setSelectedFriendIds: (selectedFriendIds) => set({ selectedFriendIds }),
-  syncDefaultsFromProfile: (postType, privacy) => {
+  syncDefaultsFromProfile: (postType, privacy, showLocation) => {
     if (get().defaultsSynced) return;
-    set({ postType, privacy, defaultsSynced: true });
+    set({
+      postType,
+      privacy,
+      showLocation,
+      locationName: showLocation ? 'Vị trí hiện tại' : undefined,
+      defaultsSynced: true,
+    });
   },
   reset: () => set({ ...EMPTY_DRAFT }),
 }));

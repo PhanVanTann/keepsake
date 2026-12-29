@@ -149,10 +149,12 @@ function EmptyFeed() {
         </View>
 
         <View className="mt-auto gap-2.5 px-4 pb-8">
-          <View className="h-[54px] flex-row items-center justify-center gap-2 rounded-input bg-red">
+          <Pressable
+            onPress={() => router.push('/friends/add')}
+            className="h-[54px] flex-row items-center justify-center gap-2 rounded-input bg-red">
             <UserPlus size={18} color={colors.paper} />
             <Text className="font-display-bold text-[16px] text-white">Thêm bạn bè</Text>
-          </View>
+          </Pressable>
         </View>
       </SafeAreaView>
     </View>

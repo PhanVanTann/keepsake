@@ -15,6 +15,7 @@ export type UpdateProfileInput = Partial<
     | 'avatarUrl'
     | 'notificationTone'
     | 'defaultPostPrivacy'
+    | 'defaultShowLocation'
     | 'moneyMode'
     | 'nextMoneyMode'
     | 'lastMomentToggle'
@@ -38,6 +39,7 @@ function rowToProfile(row: UserProfileRow): UserProfile {
     notificationTone: row.notification_tone,
     lastMomentToggle: row.last_moment_toggle,
     defaultPostPrivacy: row.default_post_privacy,
+    defaultShowLocation: row.default_show_location,
     cycleStartDay: row.cycle_start_day,
     nextCycleStartDay: row.next_cycle_start_day ?? undefined,
     deletionRequestedAt: row.deletion_requested_at ?? undefined,
@@ -51,6 +53,7 @@ const UPDATE_FIELD_MAP: { [K in keyof UpdateProfileInput]-?: keyof UserProfileUp
   avatarUrl: 'avatar_url',
   notificationTone: 'notification_tone',
   defaultPostPrivacy: 'default_post_privacy',
+  defaultShowLocation: 'default_show_location',
   moneyMode: 'money_mode',
   nextMoneyMode: 'next_money_mode',
   lastMomentToggle: 'last_moment_toggle',

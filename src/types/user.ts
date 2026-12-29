@@ -21,6 +21,8 @@ export type UserProfile = User & {
   /** Trạng thái công tắc "Chỉ chia sẻ khoảnh khắc" ở lần đăng bài gần nhất — màn Đăng ảnh mở lên sẽ nhớ đúng vị trí này. */
   lastMomentToggle: boolean;
   defaultPostPrivacy: PostPrivacy;
+  /** Mặc định của công tắc "Hiện vị trí" lúc đăng bài mới — nạp vào postDraftStore lúc mở app. */
+  defaultShowLocation: boolean;
   cycleStartDay: number;
   nextCycleStartDay?: number;
   /** Có giá trị khi người dùng yêu cầu xoá tài khoản — xoá vĩnh viễn sau 30 ngày, đăng nhập lại trước hạn là khôi phục. */

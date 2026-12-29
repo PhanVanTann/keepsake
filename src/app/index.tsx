@@ -51,7 +51,11 @@ export default function CameraScreen() {
 
   useEffect(() => {
     if (!profile.data) return;
-    syncDefaultsFromProfile(profile.data.lastMomentToggle ? 'MOMENT' : 'EXPENSE', profile.data.defaultPostPrivacy);
+    syncDefaultsFromProfile(
+      profile.data.lastMomentToggle ? 'MOMENT' : 'EXPENSE',
+      profile.data.defaultPostPrivacy,
+      profile.data.defaultShowLocation
+    );
   }, [profile.data, syncDefaultsFromProfile]);
 
   const isOffline = useNetworkStatus();

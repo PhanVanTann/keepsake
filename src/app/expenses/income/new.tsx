@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,8 +20,21 @@ export default function AddIncomeScreen() {
   const addIncome = useAddIncome();
   const [amountText, setAmountText] = useState('');
   const [source, setSource] = useState<IncomeSource>('FAMILY');
-  const [opensNewCycle, setOpensNewCycle] = useState(cycle.data?.moneyMode === 'TOP_UP');
+  const [opensNewCycle, setOpensNewCycle] = useState(false);
   const [note, setNote] = useState('');
+
+  // cycle.data chưa tải xong lúc useState khởi tạo nên không thể lấy moneyMode ngay — nạp mặc
+  // định đúng khi cycle.data về, nhưng chỉ khi người dùng chưa tự bấm đổi công tắc.
+  const opensNewCycleTouchedRef = useRef(false);
+  useEffect(() => {
+    if (opensNewCycleTouchedRef.current) return;
+    if (cycle.data?.moneyMode === 'TOP_UP') setOpensNewCycle(true);
+  }, [cycle.data?.moneyMode]);
+
+  function handleOpensNewCycleChange(value: boolean) {
+    opensNewCycleTouchedRef.current = true;
+    setOpensNewCycle(value);
+  }
 
   const amount = parseInt(amountText || '0', 10);
   const canSubmit = amount > 0 && !!cycle.data;
@@ -105,7 +118,7 @@ export default function AddIncomeScreen() {
                 <Text className="font-display-bold text-[15px] text-ink">Mở đợt chi mới</Text>
                 <Text className="text-[12px] text-muted">Tiền dư đợt cũ sẽ cộng sang đợt mới</Text>
               </View>
-              <Switch value={opensNewCycle} onValueChange={setOpensNewCycle} tone="ink" />
+              <Switch value={opensNewCycle} onValueChange={handleOpensNewCycleChange} tone="ink" />
             </View>
 
             <TextInput

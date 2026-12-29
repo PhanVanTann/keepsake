@@ -41,7 +41,6 @@ export default function SettingsScreen() {
   const recurring = useRecurringTransactions();
   const categories = useCategories();
 
-  const [showLocationByDefault, setShowLocationByDefault] = useState(true);
   const [budgetAlerts, setBudgetAlerts] = useState(true);
   const [socialNotifications, setSocialNotifications] = useState(false);
   const [dayModalOpen, setDayModalOpen] = useState(false);
@@ -138,7 +137,11 @@ export default function SettingsScreen() {
             />
             <View className="h-[46px] flex-row items-center px-3.5">
               <Text className="flex-1 font-display-semibold text-[15px] text-ink">Hiện vị trí khi đăng</Text>
-              <Switch value={showLocationByDefault} onValueChange={setShowLocationByDefault} tone="ink" />
+              <Switch
+                value={profile.data?.defaultShowLocation ?? false}
+                onValueChange={(v) => updateProfile.mutate({ defaultShowLocation: v })}
+                tone="ink"
+              />
             </View>
           </SectionCard>
 
