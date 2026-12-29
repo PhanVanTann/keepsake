@@ -33,8 +33,16 @@ export function useCreatePost() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreatePostInput) => postRepo.createPost(input),
-    onSuccess: () => {
+    onSuccess: (post) => {
       queryClient.invalidateQueries({ queryKey: ['myPosts'] });
+      // Bài EXPENSE tạo luôn 1 khoản chi đi kèm (create_post RPC) — không báo cho các query này
+      // biết là cũ rồi, màn Chi tiêu vẫn hiện tổng tiền từ TRƯỚC khi đăng, có thể sai tới 30s
+      // (bằng đúng staleTime mặc định) cho tới lần tải lại tự nhiên kế tiếp.
+      if (post.postType === 'EXPENSE') {
+        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        queryClient.invalidateQueries({ queryKey: ['currentCycle'] });
+        queryClient.invalidateQueries({ queryKey: ['categoryUsageCounts'] });
+      }
     },
   });
 }
