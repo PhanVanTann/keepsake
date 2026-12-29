@@ -12,20 +12,18 @@ import {
   calcSpendableBudget,
   clampPercent,
   formatVnd,
-  sumAmounts,
 } from '@/lib/money';
 import { breakdownByCategory } from '@/lib/reportStats';
 import { colors } from '@/theme/tokens';
-import type { ExpenseTransaction, FinancialCycle, Income, SavingGoal } from '@/types';
+import type { ExpenseTransaction, FinancialCycle, SavingGoal } from '@/types';
 
 type PaydayDashboardProps = {
   cycle: FinancialCycle;
   transactions: ExpenseTransaction[];
-  incomes: Income[];
   savingGoal?: SavingGoal | null;
 };
 
-export function PaydayDashboard({ cycle, transactions, incomes, savingGoal }: PaydayDashboardProps) {
+export function PaydayDashboard({ cycle, transactions, savingGoal }: PaydayDashboardProps) {
   const targetRemaining = savingGoal?.targetRemainingAmount ?? 0;
 
   const {
@@ -47,8 +45,11 @@ export function PaydayDashboard({ cycle, transactions, incomes, savingGoal }: Pa
     const totalCycleDays = Math.max(1, cycleEnd.diff(cycleStart, 'day') + 1);
     const daysElapsed = Math.min(totalCycleDays, Math.max(1, today.diff(cycleStart, 'day') + 1));
 
-    const totalIncome = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
-    const totalExpense = sumAmounts(transactions.map((t) => t.amount));
+    // DB tự giữ tăng dần qua trigger (0025_cycle_running_totals.sql) — khỏi cộng lại từ 2 mảng
+    // transactions/incomes mỗi lần dashboard tải (2 mảng đó vẫn cần fetch riêng cho phần "TOP
+    // DANH MỤC" bên dưới, chỉ không dùng để TÍNH TỔNG nữa).
+    const totalIncome = cycle.totalIncome;
+    const totalExpense = cycle.totalExpense;
 
     const spendable = calcSpendableBudget(totalIncome, targetRemaining);
     const available = calcAvailableToSpend(spendable, totalExpense);
@@ -76,7 +77,7 @@ export function PaydayDashboard({ cycle, transactions, incomes, savingGoal }: Pa
       goalProgressPercent,
       topCategories,
     };
-  }, [cycle, transactions, incomes, targetRemaining]);
+  }, [cycle, transactions, targetRemaining]);
 
   return (
     <View className="gap-3">

@@ -32,6 +32,8 @@ function mapCycle(row: FinancialCycleRow): FinancialCycle {
     endDate: row.end_date ?? undefined,
     status: row.status,
     carriedOverAmount: row.carried_over_amount,
+    totalExpense: row.total_expense,
+    totalIncome: row.total_income,
     closedAt: row.closed_at ?? undefined,
   };
 }

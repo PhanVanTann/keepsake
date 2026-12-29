@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { LeaderRow, MonoLabel, Receipt } from '@/components/receipt';
-import { calcAverageDailySpend, calcDailyBudgetUntil, calcRunwayDays, formatVnd, sumAmounts } from '@/lib/money';
+import { calcAverageDailySpend, calcDailyBudgetUntil, calcRunwayDays, formatVnd } from '@/lib/money';
 import { breakdownByCategory } from '@/lib/reportStats';
 import { colors } from '@/theme/tokens';
 import type { ExpenseTransaction, FinancialCycle, Income } from '@/types';
@@ -32,9 +32,10 @@ export function TopUpDashboard({ cycle, transactions, incomes }: TopUpDashboardP
     const cycleStart = dayjs(cycle.startDate);
     const daysElapsed = Math.max(1, today.diff(cycleStart, 'day') + 1);
 
-    const incomeReceived = sumAmounts(incomes.filter((i) => i.status === 'RECEIVED').map((i) => i.amount));
+    // DB tự giữ tăng dần qua trigger (0025_cycle_running_totals.sql) — khỏi cộng lại từ 2 mảng.
+    const incomeReceived = cycle.totalIncome;
     const totalIncome = cycle.carriedOverAmount + incomeReceived;
-    const totalExpense = sumAmounts(transactions.map((t) => t.amount));
+    const totalExpense = cycle.totalExpense;
     const remaining = totalIncome - totalExpense;
 
     const avgDailySpend = calcAverageDailySpend(totalExpense, daysElapsed);

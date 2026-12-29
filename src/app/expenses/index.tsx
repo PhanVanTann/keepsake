@@ -50,12 +50,7 @@ export default function ExpensesScreen() {
 
         <ScrollView className="flex-1 px-4 pt-3.5" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
           {isPayday ? (
-            <PaydayDashboard
-              cycle={cycle.data}
-              transactions={transactions.data ?? []}
-              incomes={incomes.data ?? []}
-              savingGoal={savingGoal.data}
-            />
+            <PaydayDashboard cycle={cycle.data} transactions={transactions.data ?? []} savingGoal={savingGoal.data} />
           ) : (
             <TopUpDashboard cycle={cycle.data} transactions={transactions.data ?? []} incomes={incomes.data ?? []} />
           )}

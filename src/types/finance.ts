@@ -11,6 +11,9 @@ export type FinancialCycle = {
   endDate?: string;
   status: FinancialCycleStatus;
   carriedOverAmount: number;
+  /** Tổng chi/thu (đã nhận) của chu kỳ — DB tự giữ tăng dần, không phải cộng lại từ danh sách giao dịch. */
+  totalExpense: number;
+  totalIncome: number;
   closedAt?: string;
 };
 

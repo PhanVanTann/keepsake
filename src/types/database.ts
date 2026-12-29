@@ -169,6 +169,9 @@ export type FinancialCycleRow = {
   end_date: string | null;
   status: 'CURRENT' | 'CLOSED' | 'FUTURE';
   carried_over_amount: number;
+  /** DB tự giữ tăng dần qua trigger (0025_cycle_running_totals.sql) — không phải cộng lại từ client. */
+  total_expense: number;
+  total_income: number;
   created_at: string;
   closed_at: string | null;
 };
