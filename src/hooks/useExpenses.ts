@@ -25,10 +25,6 @@ export function useCurrentCycle() {
   });
 }
 
-export function useCycles() {
-  return useQuery({ queryKey: ['cycles'], queryFn: expenseRepo.getCycles });
-}
-
 export function useSavingGoal(cycleId?: string) {
   return useQuery({
     queryKey: ['savingGoal', cycleId],

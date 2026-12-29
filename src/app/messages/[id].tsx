@@ -142,7 +142,10 @@ function MessageBubble({ message, isMe, isLast }: { message: Message; isMe: bool
             <View className="w-full flex-row items-center gap-2.5 border-l-[3px] border-red bg-paper p-2.5">
               <View className="h-14 w-14 overflow-hidden rounded-receipt bg-ink">
                 <Image
-                  source={{ uri: message.referencedPost.imageThumbnailUrl ?? message.referencedPost.imageUrl }}
+                  source={{
+                    uri: message.referencedPost.imageThumbnailUrl ?? message.referencedPost.imageUrl,
+                    cacheKey: message.referencedPost.imageThumbnailPath ?? message.referencedPost.imagePath,
+                  }}
                   style={{ flex: 1 }}
                   contentFit="cover"
                 />

@@ -24,6 +24,12 @@ export type Post = {
   imageUrl: string;
   /** Bản ảnh nén nhỏ cho bảng tin — nếu chưa có (bài cũ) thì rơi về imageUrl. */
   imageThumbnailUrl?: string;
+  /**
+   * Đường dẫn gốc trong Storage (không đổi), dùng làm `cacheKey` cho expo-image. imageUrl là
+   * signed URL hết hạn sau 1h nên đổi liên tục — khoá cache theo nó là tải lại ảnh mỗi lần mở app.
+   */
+  imagePath: string;
+  imageThumbnailPath?: string;
   /** 0 khi là MOMENT (không tạo khoản chi). */
   amount: number;
   content?: string;

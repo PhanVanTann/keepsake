@@ -8,6 +8,9 @@ export type ReferencedPostPreview = {
   imageUrl: string;
   /** Bản nén nhỏ cho khung preview 56x56 — nếu chưa có (bài cũ) thì rơi về imageUrl. */
   imageThumbnailUrl?: string;
+  /** Đường dẫn Storage cố định — cacheKey cho expo-image (xem ghi chú ở Post.imagePath). */
+  imagePath: string;
+  imageThumbnailPath?: string;
   amount: number;
   content?: string;
 };

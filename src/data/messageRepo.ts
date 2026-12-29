@@ -48,6 +48,8 @@ function mapMessage(row: MessageQueryRow, imageUrlByPath: Map<string, string>): 
           imageThumbnailUrl: row.referenced_post.image_thumbnail_url
             ? imageUrlByPath.get(row.referenced_post.image_thumbnail_url)
             : undefined,
+          imagePath: row.referenced_post.image_url,
+          imageThumbnailPath: row.referenced_post.image_thumbnail_url ?? undefined,
           amount: row.referenced_post.amount,
           content: row.referenced_post.content ?? undefined,
         }

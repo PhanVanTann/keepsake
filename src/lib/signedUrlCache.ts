@@ -15,9 +15,13 @@ function remember(path: string, url: string, ttlSeconds: number) {
 }
 
 /**
- * Signed URL đổi token mỗi lần xin mới dù path không đổi, làm cache ảnh của expo-image (khoá
- * theo URL) bị miss liên tục. Nhớ lại URL còn hạn theo path để trả nguyên URL cũ khi có thể,
- * tối đa ~300 path gần nhất (RAM, mất khi tắt app).
+ * Nhớ lại signed URL còn hạn theo path để không phải xin lại token cho cùng 1 ảnh, tối đa ~300
+ * path gần nhất (RAM, mất khi tắt app).
+ *
+ * Phần cache ẢNH do expo-image lo và KHÔNG phụ thuộc cache này: mọi chỗ hiển thị ảnh Storage đều
+ * truyền `cacheKey` = path cố định, nên ảnh đã tải vẫn nằm trong cache đĩa kể cả khi signed URL
+ * đổi token (hết hạn 1h) hoặc khi mở lại app. Không có cacheKey thì expo-image khoá theo URL và
+ * sẽ tải lại toàn bộ ảnh mỗi lần URL đổi.
  */
 export async function resolveSignedUrls(
   bucket: string,

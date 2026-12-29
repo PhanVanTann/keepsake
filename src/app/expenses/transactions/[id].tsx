@@ -69,7 +69,11 @@ export default function TransactionDetailScreen() {
 
               {post.data && (
                 <View className="h-[220px] overflow-hidden rounded-receipt bg-ink">
-                  <Image source={{ uri: post.data.imageUrl }} style={{ flex: 1 }} contentFit="cover" />
+                  <Image
+                    source={{ uri: post.data.imageUrl, cacheKey: post.data.imagePath }}
+                    style={{ flex: 1 }}
+                    contentFit="cover"
+                  />
                 </View>
               )}
 

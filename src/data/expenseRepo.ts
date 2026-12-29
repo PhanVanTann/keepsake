@@ -104,12 +104,6 @@ export const expenseRepo = {
     return data ? mapCycle(data) : undefined;
   },
 
-  async getCycles(): Promise<FinancialCycle[]> {
-    const { data, error } = await supabase.from('financial_cycles').select('*').order('start_date', { ascending: false });
-    if (error) throw error;
-    return data.map(mapCycle);
-  },
-
   async getSavingGoal(cycleId: string): Promise<SavingGoal | undefined> {
     const { data, error } = await supabase.from('saving_goals').select('*').eq('financial_cycle_id', cycleId).maybeSingle();
     if (error) throw error;

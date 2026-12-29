@@ -87,6 +87,8 @@ function mapPost(row: PostQueryRow, myUserId: string, imageUrl: string, imageThu
     postType: row.post_type,
     imageUrl,
     imageThumbnailUrl,
+    imagePath: row.image_url,
+    imageThumbnailPath: row.image_thumbnail_url ?? undefined,
     amount: row.amount,
     content: row.content ?? undefined,
     category: mapCategory(row.category),

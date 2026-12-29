@@ -33,7 +33,14 @@ export function PostCard({ post, isMine = false }: PostCardProps) {
       </View>
 
       <View className="h-[330px] overflow-hidden rounded-receipt bg-ink">
-        <Image source={{ uri: post.imageThumbnailUrl ?? post.imageUrl }} style={{ flex: 1 }} contentFit="cover" />
+        <Image
+          source={{
+            uri: post.imageThumbnailUrl ?? post.imageUrl,
+            cacheKey: post.imageThumbnailPath ?? post.imagePath,
+          }}
+          style={{ flex: 1 }}
+          contentFit="cover"
+        />
       </View>
 
       {post.content && <Text className="text-[15px] leading-[21.75px] text-ink">{post.content}</Text>}
