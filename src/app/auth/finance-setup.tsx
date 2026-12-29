@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MonoLabel } from '@/components/receipt';
@@ -26,7 +26,14 @@ export default function FinanceSetupScreen() {
   const amount = parseInt(amountText || '0', 10);
 
   async function finish() {
-    await updateProfile.mutateAsync({ moneyMode: mode, onboardingCompletedAt: new Date().toISOString() });
+    // Bọc try/catch — trước đây lỗi ở đây rơi thẳng thành unhandled rejection, nút chỉ hết
+    // "Đang lưu…" rồi im lặng, không ai biết vì sao chưa vào được app.
+    try {
+      await updateProfile.mutateAsync({ moneyMode: mode, onboardingCompletedAt: new Date().toISOString() });
+    } catch {
+      Alert.alert('Không lưu được', 'Có lỗi xảy ra, thử lại nhé.');
+      return;
+    }
     if (amount > 0) {
       const cycleId = cycle.data?.id ?? (await cycle.refetch()).data?.id;
       if (cycleId) {

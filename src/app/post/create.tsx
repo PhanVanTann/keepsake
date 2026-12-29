@@ -1,13 +1,13 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { ChevronLeft, ChevronRight, MapPin, Send } from 'lucide-react-native';
+import { ChevronRight, MapPin, Send } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LoadStamp } from '@/components/loading';
 import { AudienceSheet } from '@/components/post/AudienceSheet';
-import { MonoLabel, Switch, ZigzagEdge } from '@/components/receipt';
+import { BackButton, MonoLabel, Switch, ZigzagEdge } from '@/components/receipt';
 import { useCategories, useCreatePost, useCurrentCycle, useFriends, useTransactions, useUpdateProfile } from '@/hooks';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
@@ -86,11 +86,7 @@ export default function CreatePostScreen() {
     <View className="flex-1 bg-bg">
       <SafeAreaView className="flex-1" edges={['top']}>
         <View className="h-12 flex-row items-center justify-between px-3">
-          <Pressable
-            onPress={() => router.back()}
-            className="h-11 w-11 items-center justify-center rounded-input bg-paper">
-            <ChevronLeft size={22} color={colors.ink} />
-          </Pressable>
+          <BackButton />
           <Text className="font-display-extrabold text-[17px] text-ink">Đăng ảnh</Text>
           <Pressable
             onPress={handleSubmit}

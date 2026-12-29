@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 
 type MonoLabelProps = TextProps & {
   weight?: 'medium' | 'bold' | 'extrabold';
-  tone?: 'muted' | 'ink' | 'white' | 'red' | 'green';
+  tone?: 'muted' | 'ink' | 'white' | 'red' | 'green' | 'dot';
   /**
    * Tắt khi nội dung có chữ thường cần giữ nguyên — ví dụ nhãn kèm số tiền (`formatVnd` trả về
    * "50.000đ", ép hoa sẽ thành "50.000Đ"). Không dùng className="normal-case" được vì `cn` chỉ nối
@@ -26,6 +26,7 @@ const TONE_CLASS = {
   white: 'text-white',
   red: 'text-red',
   green: 'text-green',
+  dot: 'text-dot',
 } as const;
 
 /** Nhãn IN HOA kiểu hoá đơn: JetBrains Mono, 11px, letter-spacing 1px. */

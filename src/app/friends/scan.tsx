@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, BackButton, MonoLabel, ZigzagEdge } from '@/components/receipt';
@@ -18,7 +18,10 @@ export default function FriendScanScreen() {
   const redeemCode = useRedeemInviteCode();
 
   const inviter = preview.data?.inviter;
-  const scanFailed = invalidQr || (!!scannedCode && !preview.isLoading && !preview.data);
+  // Dùng isFetched (không phải isLoading) — ngay tick đầu sau setScannedCode, fetchStatus còn
+  // "idle" nên isLoading tạm thời false dù chưa có data, dẫn tới chớp nhoáng "không nhận ra mã"
+  // rồi mới tới spinner thật.
+  const scanFailed = invalidQr || (!!scannedCode && preview.isFetched && !preview.data);
 
   function handleScanned(result: BarcodeScanningResult) {
     if (scannedCode) return;
@@ -38,8 +41,15 @@ export default function FriendScanScreen() {
 
   async function handleAddFriend() {
     if (!scannedCode) return;
-    await redeemCode.mutateAsync(scannedCode);
-    router.back();
+    try {
+      await redeemCode.mutateAsync(scannedCode);
+      router.back();
+    } catch (e) {
+      // Mã tự quét của mình / đã hết hạn / đã dùng — redeem_invite_link raise exception, trước đây
+      // không bắt nên người dùng bấm "Kết bạn ngay" xong im lặng, không biết vì sao không vào được.
+      Alert.alert('Không kết bạn được', e instanceof Error ? e.message : 'Mã này không dùng được, thử quét lại nhé.');
+      resetScan();
+    }
   }
 
   return (

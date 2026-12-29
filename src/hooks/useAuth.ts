@@ -9,10 +9,13 @@ export function useAuth() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    authRepo.getSession().then((current) => {
-      setSession(current);
-      setIsLoading(false);
-    });
+    // .catch() — thiếu chỗ này thì getSession() lỗi (vd SecureStore/Keychain lỗi) là kẹt mãi ở
+    // isLoading=true, màn splash không bao giờ qua được.
+    authRepo
+      .getSession()
+      .then(setSession)
+      .catch(() => setSession(null))
+      .finally(() => setIsLoading(false));
 
     return authRepo.onAuthStateChange(setSession);
   }, []);

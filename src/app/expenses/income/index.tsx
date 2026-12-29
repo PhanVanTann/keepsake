@@ -54,7 +54,7 @@ export default function IncomeScreen() {
 
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
           <View className="mx-4 mt-3.5 bg-ink p-4">
-            <MonoLabel className="text-[#B7BCC4]">
+            <MonoLabel tone="dot">
               {cycle.data ? `CHU KỲ NÀY · TỪ ${dayjs(cycle.data.startDate).format('DD.MM')}` : 'CHU KỲ NÀY'}
             </MonoLabel>
             {showLoading ? (
