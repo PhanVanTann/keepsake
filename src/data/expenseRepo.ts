@@ -174,6 +174,38 @@ export const expenseRepo = {
     return mapRecurring(data);
   },
 
+  /** Sửa khoản định kỳ — chỉ đổi cấu hình cho các lần ghi sau, không đụng tới các khoản đã ghi trước đó. */
+  async updateRecurringTransaction(
+    id: string,
+    input: { name: string; amount: number; kind: RecurringKind; categoryId?: string; executionDay: number }
+  ): Promise<RecurringTransaction> {
+    const { data, error } = await supabase
+      .from('recurring_transactions')
+      .update({
+        name: input.name,
+        amount: Math.max(0, input.amount),
+        category_id: input.kind === 'EXPENSE' ? input.categoryId ?? null : null,
+        transaction_kind: input.kind,
+        execution_day: input.executionDay,
+        next_execution_date: computeFirstExecutionDate(input.executionDay),
+      })
+      .eq('id', id)
+      .select(RECURRING_SELECT)
+      .single()
+      .overrideTypes<RecurringTransactionRow & { category: CategoryEmbed | null }, { merge: false }>();
+    if (error) throw error;
+    return mapRecurring(data);
+  },
+
+  /** Xoá mềm (is_active=false) — chi định kỳ không xoá cứng để job pg_cron không bị lẫn dữ liệu. */
+  async deleteRecurringTransaction(id: string): Promise<void> {
+    const { error } = await supabase
+      .from('recurring_transactions')
+      .update({ is_active: false, deleted_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) throw error;
+  },
+
   /** Số lần mỗi danh mục được dùng, tính trên toàn bộ lịch sử (mọi chu kỳ) — đếm ngay trong DB. */
   async getCategoryUsageCounts(): Promise<Record<string, number>> {
     const { data, error } = await supabase.rpc('get_category_usage_counts');

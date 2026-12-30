@@ -13,23 +13,28 @@ import {
   useCategories,
   useCreateRecurringTransaction,
   useDelayedLoading,
+  useDeleteRecurringTransaction,
   useKeyboardVisible,
   useRecurringTransactions,
+  useUpdateRecurringTransaction,
 } from '@/hooks';
 import { formatVnd, groupThousands, sumAmounts } from '@/lib/money';
 import { colors } from '@/theme/tokens';
-import type { RecurringKind } from '@/types';
+import type { RecurringKind, RecurringTransaction } from '@/types';
 
 export default function RecurringScreen() {
   const recurring = useRecurringTransactions();
   const categories = useCategories();
   const createRecurring = useCreateRecurringTransaction();
+  const updateRecurring = useUpdateRecurringTransaction();
+  const deleteRecurring = useDeleteRecurringTransaction();
   const items = recurring.data ?? [];
   const total = sumAmounts(items.filter((r) => r.kind === 'EXPENSE').map((r) => r.amount));
   const showLoading = useDelayedLoading(recurring.isLoading);
   const keyboardVisible = useKeyboardVisible();
 
   const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | undefined>();
   const [name, setName] = useState('');
   const [amountText, setAmountText] = useState('');
   const [kind, setKind] = useState<RecurringKind>('EXPENSE');
@@ -39,9 +44,11 @@ export default function RecurringScreen() {
   const amount = parseInt(amountText || '0', 10);
   const executionDay = Math.min(31, Math.max(1, parseInt(dayText || '1', 10)));
   const canSubmit = name.trim().length > 0 && amount > 0 && (kind === 'INCOME' || !!categoryId);
+  const saving = createRecurring.isPending || updateRecurring.isPending;
 
   function closeForm() {
     setFormOpen(false);
+    setEditingId(undefined);
     setName('');
     setAmountText('');
     setKind('EXPENSE');
@@ -49,14 +56,48 @@ export default function RecurringScreen() {
     setDayText('1');
   }
 
-  async function handleCreate() {
+  function openEditForm(item: RecurringTransaction) {
+    setEditingId(item.id);
+    setName(item.name);
+    setAmountText(String(item.amount));
+    setKind(item.kind);
+    setCategoryId(item.category?.id);
+    setDayText(String(item.executionDay));
+    setFormOpen(true);
+  }
+
+  async function handleSubmit() {
     if (!canSubmit) return;
     try {
-      await createRecurring.mutateAsync({ name: name.trim(), amount, kind, categoryId, executionDay });
+      if (editingId) {
+        await updateRecurring.mutateAsync({ id: editingId, name: name.trim(), amount, kind, categoryId, executionDay });
+      } else {
+        await createRecurring.mutateAsync({ name: name.trim(), amount, kind, categoryId, executionDay });
+      }
       closeForm();
     } catch {
-      Alert.alert('Không tạo được khoản định kỳ', 'Thử lại sau nhé.');
+      Alert.alert(editingId ? 'Không lưu được' : 'Không tạo được khoản định kỳ', 'Thử lại sau nhé.');
     }
+  }
+
+  function handleDelete() {
+    if (!editingId) return;
+    const id = editingId;
+    Alert.alert('Xoá khoản định kỳ?', 'Các lần ghi trước đó vẫn giữ nguyên trong sổ.', [
+      { text: 'Huỷ', style: 'cancel' },
+      {
+        text: 'Xoá',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteRecurring.mutateAsync(id);
+            closeForm();
+          } catch {
+            Alert.alert('Không xoá được', 'Thử lại sau nhé.');
+          }
+        },
+      },
+    ]);
   }
 
   return (
@@ -88,8 +129,9 @@ export default function RecurringScreen() {
               </View>
             )}
             {!showLoading && items.map((r, i) => (
-              <View
+              <Pressable
                 key={r.id}
+                onPress={() => openEditForm(r)}
                 className={`flex-row items-center gap-3 p-3.5 ${i < items.length - 1 ? 'border-b border-dashed border-line' : ''}`}>
                 <View className="h-11 w-11 items-center justify-center rounded-input bg-chip">
                   <Text className="font-mono-bold text-[9px] text-muted">NGÀY</Text>
@@ -107,7 +149,7 @@ export default function RecurringScreen() {
                   {r.kind === 'INCOME' ? '+' : ''}
                   {formatVnd(r.amount)}
                 </Text>
-              </View>
+              </Pressable>
             ))}
             {!showLoading && items.length === 0 && (
               <Text className="p-4 text-center text-[13px] text-muted">Chưa có khoản định kỳ nào</Text>
@@ -136,7 +178,9 @@ export default function RecurringScreen() {
               : 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[46px] pt-2.5'
           }>
           <View className="mx-auto h-[5px] w-10 rounded-full bg-line" />
-          <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">Khoản định kỳ mới</Text>
+          <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">
+            {editingId ? 'Sửa khoản định kỳ' : 'Khoản định kỳ mới'}
+          </Text>
 
           <View className="mt-3 flex-row gap-1.5">
             {(['EXPENSE', 'INCOME'] as RecurringKind[]).map((k) => (
@@ -202,14 +246,26 @@ export default function RecurringScreen() {
           </View>
 
           <Pressable
-            onPress={handleCreate}
-            disabled={!canSubmit || createRecurring.isPending}
+            onPress={handleSubmit}
+            disabled={!canSubmit || saving}
             className="mt-4 h-[54px] items-center justify-center rounded-input bg-red"
-            style={{ opacity: !canSubmit || createRecurring.isPending ? 0.5 : 1 }}>
+            style={{ opacity: !canSubmit || saving ? 0.5 : 1 }}>
             <Text className="font-display-extrabold text-[15px] text-white">
-              {createRecurring.isPending ? 'Đang tạo…' : 'Tạo khoản định kỳ'}
+              {saving ? 'Đang lưu…' : editingId ? 'Lưu thay đổi' : 'Tạo khoản định kỳ'}
             </Text>
           </Pressable>
+
+          {editingId && (
+            <Pressable
+              onPress={handleDelete}
+              disabled={deleteRecurring.isPending}
+              className="mt-2 h-12 items-center justify-center rounded-input bg-red-bg"
+              style={{ opacity: deleteRecurring.isPending ? 0.5 : 1 }}>
+              <Text className="font-display-bold text-[14px] text-red-dark">
+                {deleteRecurring.isPending ? 'Đang xoá…' : 'Xoá khoản định kỳ'}
+              </Text>
+            </Pressable>
+          )}
         </KeyboardAvoidingView>
       </Modal>
     </View>

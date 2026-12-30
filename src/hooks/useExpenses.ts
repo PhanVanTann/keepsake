@@ -69,6 +69,27 @@ export function useCreateRecurringTransaction() {
   });
 }
 
+export function useUpdateRecurringTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string } & Parameters<typeof expenseRepo.updateRecurringTransaction>[1]) =>
+      expenseRepo.updateRecurringTransaction(id, input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recurringTransactions'] });
+    },
+  });
+}
+
+export function useDeleteRecurringTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => expenseRepo.deleteRecurringTransaction(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recurringTransactions'] });
+    },
+  });
+}
+
 export function useCategoryUsageCounts() {
   return useQuery({ queryKey: ['categoryUsageCounts'], queryFn: expenseRepo.getCategoryUsageCounts });
 }
