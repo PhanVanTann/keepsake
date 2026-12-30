@@ -27,7 +27,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
   return (
     <View
       className="flex-row items-start justify-around border-t border-line bg-bg pt-3"
-      style={{ height: 84 + insets.bottom, paddingBottom: insets.bottom }}
+      style={{ paddingBottom: insets.bottom }}
       accessibilityRole="menubar"
       accessibilityLabel="Điều hướng chính">
       {TABS.map(({ key, label, Icon }) => {
