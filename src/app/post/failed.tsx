@@ -44,7 +44,7 @@ export default function PostFailedScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-3">
           <BackButton />
           <Text className="font-display-extrabold text-[17px] text-ink">Ghi khoản chi</Text>

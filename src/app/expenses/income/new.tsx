@@ -53,7 +53,7 @@ export default function AddIncomeScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-3">
           <Pressable onPress={() => router.back()} className="h-11 w-11 items-center justify-center rounded-input bg-paper">
             <X size={20} color={colors.ink} />

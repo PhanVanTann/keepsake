@@ -55,7 +55,7 @@ export default function FinanceSetupScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="px-4 pt-6">
           <Text className="font-display-extrabold text-[26px] leading-[31.2px] text-ink">Tiền của bạn về thế nào?</Text>
           <Text className="mt-1.5 text-[14px] text-muted">Chọn để app tính đúng cách. Đổi lại trong Cài đặt được.</Text>

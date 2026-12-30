@@ -129,7 +129,7 @@ export default function FeedScreen() {
 function EmptyFeed() {
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-4">
           <Pressable
             onPress={() => router.back()}

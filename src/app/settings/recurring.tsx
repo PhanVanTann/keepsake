@@ -102,7 +102,7 @@ export default function RecurringScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
           <BackButton />
           <Text className="font-display-extrabold text-[20px] text-ink">Chi định kỳ</Text>

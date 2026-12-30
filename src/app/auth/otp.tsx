@@ -31,7 +31,7 @@ export default function AuthOtpScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 justify-center px-3">
           <BackButton />
         </View>

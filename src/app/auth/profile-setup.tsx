@@ -14,7 +14,7 @@ export default function ProfileSetupScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center gap-2 px-4">
           <View className="h-1 flex-1 rounded-full bg-ink" />
           <View className="h-1 flex-1 rounded-full bg-line" />

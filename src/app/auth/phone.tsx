@@ -13,7 +13,7 @@ export default function AuthPhoneScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 px-3 justify-center">
           <BackButton />
         </View>

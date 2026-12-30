@@ -1,5 +1,6 @@
 import { Camera, ChartPie, MessageCircle, User, type LucideIcon } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/lib/cn';
 import { colors } from '@/theme/tokens';
@@ -20,10 +21,13 @@ type BottomNavProps = {
 
 /** Thanh điều hướng dưới: Chụp · Chi tiêu · Tin nhắn · Tôi. */
 export function BottomNav({ active, onChange }: BottomNavProps) {
+  // Thanh này nằm ngoài SafeAreaView (dùng chung cho 4 màn tab) nên tự lo lấy vùng an toàn đáy máy —
+  // không thì nhãn tab dính sát vào vạch home indicator (iPhone không nút Home).
+  const insets = useSafeAreaInsets();
   return (
     <View
       className="flex-row items-start justify-around border-t border-line bg-bg pt-3"
-      style={{ height: 84 }}
+      style={{ height: 84 + insets.bottom, paddingBottom: insets.bottom }}
       accessibilityRole="menubar"
       accessibilityLabel="Điều hướng chính">
       {TABS.map(({ key, label, Icon }) => {
