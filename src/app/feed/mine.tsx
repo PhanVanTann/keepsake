@@ -73,7 +73,7 @@ export default function MyPostsScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-4">
           <Pressable
             onPress={() => router.back()}
@@ -107,7 +107,7 @@ export default function MyPostsScreen() {
           </View>
         </GestureDetector>
 
-        <View className="px-4 pb-[46px] pt-3">
+        <View className="px-4 pb-3 pt-3">
           <ActivityBar post={post} onPress={() => setActivityOpen(true)} />
         </View>
       </SafeAreaView>

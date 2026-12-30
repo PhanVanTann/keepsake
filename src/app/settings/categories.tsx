@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton, MonoLabel } from '@/components/receipt';
 import { useCategories, useCategoryUsageCounts, useCreateCategory, useDelayedLoading, useKeyboardVisible } from '@/hooks';
@@ -20,6 +20,7 @@ export default function CategoriesScreen() {
   const defaultCategories = (categories.data ?? []).filter((c) => c.isDefault);
   const showLoading = useDelayedLoading(categories.isLoading);
   const keyboardVisible = useKeyboardVisible();
+  const insets = useSafeAreaInsets();
 
   function closeForm() {
     setFormOpen(false);
@@ -101,11 +102,8 @@ export default function CategoriesScreen() {
         <Pressable className="flex-1 bg-black/50" onPress={closeForm} />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          className={
-            keyboardVisible
-              ? 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[12px] pt-2.5'
-              : 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[46px] pt-2.5'
-          }>
+          className="absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pt-2.5"
+          style={{ paddingBottom: keyboardVisible ? 12 : 12 + insets.bottom }}>
           <View className="mx-auto h-[5px] w-10 rounded-full bg-line" />
           <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">Danh mục mới</Text>
 

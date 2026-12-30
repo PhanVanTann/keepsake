@@ -47,7 +47,7 @@ export default function TransactionDetailScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-3">
           <BackButton />
           <Text className="font-display-extrabold text-[17px] text-ink">Chi tiết</Text>
@@ -99,7 +99,7 @@ export default function TransactionDetailScreen() {
         </ScrollView>
 
         {t.postId && (
-          <View className="flex-row gap-2 px-4 pb-[46px] pt-2">
+          <View className="flex-row gap-2 px-4 pb-3 pt-2">
             <Pressable
               onPress={() => router.push(`/post/${t.postId}/edit`)}
               className="h-[54px] flex-1 items-center justify-center rounded-input border-[1.5px] border-ink">

@@ -41,7 +41,7 @@ export default function IncomeScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center gap-2 px-3">
           <BackButton />
           <View>
@@ -125,7 +125,7 @@ export default function IncomeScreen() {
           </View>
         </ScrollView>
 
-        <View className="px-4 pb-[46px] pt-2">
+        <View className="px-4 pb-3 pt-2">
           <Pressable
             onPress={() => router.push('/expenses/income/new')}
             className="h-14 items-center justify-center rounded-input bg-ink">

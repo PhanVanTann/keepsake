@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Repeat } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/components/loading';
 import { BackButton, MonoLabel } from '@/components/receipt';
@@ -32,6 +32,7 @@ export default function RecurringScreen() {
   const total = sumAmounts(items.filter((r) => r.kind === 'EXPENSE').map((r) => r.amount));
   const showLoading = useDelayedLoading(recurring.isLoading);
   const keyboardVisible = useKeyboardVisible();
+  const insets = useSafeAreaInsets();
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | undefined>();
@@ -172,11 +173,8 @@ export default function RecurringScreen() {
         <Pressable className="flex-1 bg-black/50" onPress={closeForm} />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          className={
-            keyboardVisible
-              ? 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[12px] pt-2.5'
-              : 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[46px] pt-2.5'
-          }>
+          className="absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pt-2.5"
+          style={{ paddingBottom: keyboardVisible ? 12 : 12 + insets.bottom }}>
           <View className="mx-auto h-[5px] w-10 rounded-full bg-line" />
           <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">
             {editingId ? 'Sửa khoản định kỳ' : 'Khoản định kỳ mới'}

@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar, BackButton, MonoLabel } from '@/components/receipt';
-import { useAuth, useConversations, useKeyboardVisible, useMessages, useSendMessage } from '@/hooks';
+import { useAuth, useConversations, useMessages, useSendMessage } from '@/hooks';
 import { buildChatDayLabels } from '@/lib/date';
 import { thumbnailImageSource } from '@/lib/imageSource';
 import { formatVnd } from '@/lib/money';
@@ -21,7 +21,6 @@ export default function ChatScreen() {
   const messages = useMessages(id);
   const sendMessage = useSendMessage();
   const [text, setText] = useState('');
-  const keyboardVisible = useKeyboardVisible();
 
   const conversation = conversations.data?.find((c) => c.id === id);
 
@@ -48,7 +47,7 @@ export default function ChatScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-14 flex-row items-center gap-2.5 border-b border-line px-3">
           <BackButton />
           <Avatar name={conversation.friend.displayName} avatarUrl={conversation.friend.avatarUrl} size={40} />
@@ -100,12 +99,7 @@ export default function ChatScreen() {
             }
           />
 
-          <View
-            className={
-              keyboardVisible
-                ? 'flex-row items-center gap-2 border-t border-line px-3 pb-[12px] pt-2.5'
-                : 'flex-row items-center gap-2 border-t border-line px-3 pb-[46px] pt-2.5'
-            }>
+          <View className="flex-row items-center gap-2 border-t border-line px-3 pb-[12px] pt-2.5">
             <TextInput
               value={text}
               onChangeText={setText}

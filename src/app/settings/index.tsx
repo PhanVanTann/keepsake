@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton, MonoLabel, Switch } from '@/components/receipt';
 import {
@@ -75,6 +75,7 @@ export default function SettingsScreen() {
 
   const showLoading = useDelayedLoading(profile.isLoading);
   const keyboardVisible = useKeyboardVisible();
+  const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1 bg-bg">
@@ -206,7 +207,9 @@ export default function SettingsScreen() {
 
       <Modal visible={modeModalOpen} transparent animationType="slide" onRequestClose={() => setModeModalOpen(false)}>
         <Pressable className="flex-1 bg-black/50" onPress={() => setModeModalOpen(false)} />
-        <View className="absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[46px] pt-2.5">
+        <View
+          className="absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pt-2.5"
+          style={{ paddingBottom: 12 + insets.bottom }}>
           <View className="mx-auto h-[5px] w-10 rounded-full bg-line" />
           <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">Kiểu tiền về</Text>
           <Text className="mt-1 text-[13px] text-muted">Chu kỳ hiện tại giữ nguyên, áp dụng từ kỳ sau.</Text>
@@ -248,11 +251,8 @@ export default function SettingsScreen() {
         <Pressable className="flex-1 bg-black/50" onPress={() => setDayModalOpen(false)} />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          className={
-            keyboardVisible
-              ? 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[12px] pt-2.5'
-              : 'absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pb-[46px] pt-2.5'
-          }>
+          className="absolute bottom-0 left-0 right-0 rounded-t-[22px] bg-paper px-4 pt-2.5"
+          style={{ paddingBottom: keyboardVisible ? 12 : 12 + insets.bottom }}>
           <View className="mx-auto h-[5px] w-10 rounded-full bg-line" />
           <Text className="mt-3.5 font-display-extrabold text-[19px] text-ink">Ngày nhận lương</Text>
           <Text className="mt-1 text-[13px] text-muted">Chu kỳ hiện tại giữ nguyên, áp dụng từ kỳ sau.</Text>

@@ -15,7 +15,6 @@ import {
   useBlockUser,
   useDelayedLoading,
   useFeed,
-  useKeyboardVisible,
   useMarkPostViewed,
   useReactToPost,
   useReplyToPost,
@@ -33,7 +32,6 @@ export default function FeedScreen() {
   });
   const post = posts[index];
   const [reportOpen, setReportOpen] = useState(false);
-  const keyboardVisible = useKeyboardVisible();
 
   const reactToPost = useReactToPost();
   const replyToPost = useReplyToPost();
@@ -56,7 +54,7 @@ export default function FeedScreen() {
 
   return (
     <View className="flex-1 bg-bg">
-      <SafeAreaView className="flex-1" edges={['top']}>
+      <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <View className="h-12 flex-row items-center justify-between px-4">
           <Pressable
             onPress={() => router.back()}
@@ -94,10 +92,7 @@ export default function FeedScreen() {
             </View>
           </GestureDetector>
 
-          <View
-            className={
-              keyboardVisible ? 'gap-2 px-4 pb-[12px] pt-3' : 'gap-2 px-4 pb-[46px] pt-3'
-            }>
+          <View className="gap-2 px-4 pb-3 pt-3">
             <ReactionBar myReaction={post.myReaction} onReact={(emoji) => reactToPost.mutate({ postId: post.id, emoji })} />
             <ReplyInput
               friendName={post.author.displayName}
