@@ -18,10 +18,25 @@ export function useCreateCategory() {
   });
 }
 
-export function useCurrentCycle() {
+export function useCurrentCycle(enabled = true) {
   return useQuery({
     queryKey: ['currentCycle'],
     queryFn: async () => (await expenseRepo.getCurrentCycle()) ?? null,
+    enabled,
+  });
+}
+
+// Mới nhất trước — màn "Lịch sử" liệt kê các chu kỳ đã qua, gần như tĩnh nên khỏi cần refetch
+// mỗi lần quay lại màn.
+export function useCycles() {
+  return useQuery({ queryKey: ['cycles'], queryFn: expenseRepo.getCycles, staleTime: 60_000 });
+}
+
+export function useCycle(cycleId?: string) {
+  return useQuery({
+    queryKey: ['cycle', cycleId],
+    queryFn: async () => (await expenseRepo.getCycle(cycleId as string)) ?? null,
+    enabled: !!cycleId,
   });
 }
 

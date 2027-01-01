@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, History } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -40,12 +40,20 @@ export default function ExpensesScreen() {
             <Text className="font-mono-bold text-[12px] tracking-[1px] text-muted">{periodLabel}</Text>
             <Text className="font-display-extrabold text-[24px] text-ink">Chi tiêu</Text>
           </View>
-          <Pressable
-            onPress={() => router.push('/expenses/report')}
-            className="h-10 flex-row items-center gap-1.5 rounded-input bg-paper px-3.5">
-            <Text className="font-display-bold text-[13px] text-ink">Báo cáo</Text>
-            <ChevronRight size={16} color={colors.ink} />
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            <Pressable
+              onPress={() => router.push('/expenses/history')}
+              accessibilityLabel="Lịch sử các chu kỳ"
+              className="h-10 w-10 items-center justify-center rounded-input bg-paper">
+              <History size={18} color={colors.ink} />
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/expenses/report')}
+              className="h-10 flex-row items-center gap-1.5 rounded-input bg-paper px-3.5">
+              <Text className="font-display-bold text-[13px] text-ink">Báo cáo</Text>
+              <ChevronRight size={16} color={colors.ink} />
+            </Pressable>
+          </View>
         </View>
 
         <ScrollView className="flex-1 px-4 pt-3.5" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>

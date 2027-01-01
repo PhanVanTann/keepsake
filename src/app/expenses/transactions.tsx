@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, Repeat } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, SectionList, Text, View } from 'react-native';
@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LoadCount } from '@/components/loading';
 import { BackButton, MonoLabel } from '@/components/receipt';
-import { useCurrentCycle, useDelayedLoading, useIncomes, useTransactions } from '@/hooks';
+import { useCurrentCycle, useCycle, useDelayedLoading, useIncomes, useTransactions } from '@/hooks';
 import { categoryIcons } from '@/lib/categoryIcons';
 import { cn } from '@/lib/cn';
 import { formatVnd, sumAmounts } from '@/lib/money';
@@ -33,7 +33,12 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 ];
 
 export default function TransactionsScreen() {
-  const cycle = useCurrentCycle();
+  // cycleId có trong URL khi mở từ màn Lịch sử (xem lại 1 chu kỳ đã đóng) — không có thì mặc định
+  // chu kỳ đang mở, đúng hành vi cũ của màn này.
+  const { cycleId } = useLocalSearchParams<{ cycleId?: string }>();
+  const currentCycle = useCurrentCycle(!cycleId);
+  const pastCycle = useCycle(cycleId);
+  const cycle = cycleId ? pastCycle : currentCycle;
   const transactions = useTransactions(cycle.data?.id);
   const incomes = useIncomes(cycle.data?.id);
   const [filter, setFilter] = useState<Filter>('all');

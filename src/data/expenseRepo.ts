@@ -24,7 +24,7 @@ function mapCategory(row: CategoryEmbed): Category {
   return { id: row.id, name: row.name, icon: row.icon, isDefault: row.is_default, isActive: row.is_active };
 }
 
-function mapCycle(row: FinancialCycleRow): FinancialCycle {
+function mapCycle(row: Omit<FinancialCycleRow, 'user_id' | 'created_at'>): FinancialCycle {
   return {
     id: row.id,
     moneyMode: row.money_mode,
@@ -100,6 +100,26 @@ export const expenseRepo = {
   /** Tự mở chu kỳ đầu tiên nếu user chưa từng có (chưa đăng bài EXPENSE / ghi tiền vào lần nào). */
   async getCurrentCycle(): Promise<FinancialCycle | undefined> {
     const { data, error } = await supabase.rpc('get_or_create_my_current_cycle');
+    if (error) throw error;
+    return data ? mapCycle(data) : undefined;
+  },
+
+  /** Toàn bộ chu kỳ của mình, mới nhất trước — màn "Lịch sử" cho xem lại các chu kỳ đã đóng. */
+  async getCycles(): Promise<FinancialCycle[]> {
+    const { data, error } = await supabase
+      .from('financial_cycles')
+      .select('id, money_mode, start_date, end_date, status, carried_over_amount, total_expense, total_income, closed_at')
+      .order('start_date', { ascending: false });
+    if (error) throw error;
+    return data.map(mapCycle);
+  },
+
+  async getCycle(cycleId: string): Promise<FinancialCycle | undefined> {
+    const { data, error } = await supabase
+      .from('financial_cycles')
+      .select('id, money_mode, start_date, end_date, status, carried_over_amount, total_expense, total_income, closed_at')
+      .eq('id', cycleId)
+      .maybeSingle();
     if (error) throw error;
     return data ? mapCycle(data) : undefined;
   },
