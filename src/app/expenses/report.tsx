@@ -1,12 +1,12 @@
 import dayjs from 'dayjs';
-import { router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Skeleton } from '@/components/loading';
 import { BackButton, MonoLabel, ProgressBar } from '@/components/receipt';
-import { useCurrentCycle, useDelayedLoading, useTransactions } from '@/hooks';
+import { useCurrentCycle, useCycle, useDelayedLoading, useTransactions } from '@/hooks';
 import { cn } from '@/lib/cn';
 import { formatVnd, groupThousands, sumAmounts } from '@/lib/money';
 import { breakdownByCategory, breakdownByDay } from '@/lib/reportStats';
@@ -16,7 +16,13 @@ const TABS = ['Danh mục', 'Ngày', 'Tuần', 'Lịch'] as const;
 const VN_SHORT_WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 export default function ReportScreen() {
-  const cycle = useCurrentCycle();
+  // cycleId có trong URL khi mở từ màn Lịch sử (xem báo cáo 1 chu kỳ/tháng đã qua) — không có thì
+  // mặc định chu kỳ đang mở, đúng hành vi cũ của màn này.
+  const { cycleId } = useLocalSearchParams<{ cycleId?: string }>();
+  const currentCycle = useCurrentCycle(!cycleId);
+  const pastCycle = useCycle(cycleId);
+  const cycle = cycleId ? pastCycle : currentCycle;
+  const isPastCycle = !!cycleId;
   const transactions = useTransactions(cycle.data?.id);
   const [tab, setTab] = useState<(typeof TABS)[number]>('Danh mục');
 
@@ -99,7 +105,7 @@ export default function ReportScreen() {
             </View>
           )}
 
-          {!showLoading && (
+          {!showLoading && !isPastCycle && (
           <View className="mt-3 bg-paper p-4">
             <View className="flex-row items-baseline justify-between">
               <MonoLabel tone="muted">7 NGÀY GẦN NHẤT</MonoLabel>
